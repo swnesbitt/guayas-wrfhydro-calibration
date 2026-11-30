@@ -136,6 +136,32 @@ The archived field in `results/pardig_factor.npz` is the one the forcing used. T
 
 **Check:** `pardig_factor.json` has L_km 40, w0 0.1, and leave-one-out values near 1.
 
+## 5b. Smooth elevation shape: logistic with a ×2.2 ceiling (2026-11-30, in use from here on)
+
+**Why.** The regional factor of section 5 multiplies the regional station field by the *step* elevation bands, so it jumps
+from ×1.27 to ×1.74 at 2,500 m (a 37 % step at one contour). It should follow the logistic curve of `fit_logistic_factor.py`.
+Multiplying the regional field by the logistic as-is pushed the highlands to ×2.4–2.5, because the lowland station
+adjustment (fit to gauges below about 2,200 m) stacked on the highland factor.
+
+**Highland check (`highland_check.py`).** All INAMHI hourly gauges, 11 Sep – 27 Oct 2026; no wet-season (Jan–May) hourly
+data exist in the archive. Gauge/PARDIG at 3,500–4,000 m: 2.54 for all gauges, but 2.05–2.23 for gauges or days with
+meaningful PARDIG totals (≥ 25 mm per gauge, or ≥ 1 mm per day); the higher values come from small totals (light rain
+PARDIG misses). On days with PARDIG > 10 mm the ratio above 3,000 m is 1.31. Nearly all highland gauges are near Quito.
+Steve chose a **×2.2 ceiling** (2026-11-30). Recheck when wet-season hourly data arrive.
+
+**The factor (`make_factor_logistic22.py` → `pardig_factor_logistic22.npz`):**
+```
+F(cell) = L(z) × (1 + w(z) × (rel − 1))
+L(z)    = 1.19 + (2.2 − 1.19) / (1 + exp(−(z − 2845) / 229))       logistic, ceiling ×2.2
+rel     = (section-5 factor) / (step band)                           the regional station adjustment (1 = coast prior)
+w(z)    = 1 below 1,500 m, cosine taper to 0 at 3,000 m and above
+```
+Range ×1.13–2.20; domain mean ×1.418 (section-5 factor ×1.407). Lowlands unchanged except lo 1.19 vs 1.18 (+0.8 %).
+
+![factor vs elevation](logistic_factor_22.png)
+![factor map](pardig_factor_22_map.png)
+![highland check](highland_logistic_wet.png)
+
 ## 6. Justification figure
 
 `results/fig_pardig_justification.png` has three panels:

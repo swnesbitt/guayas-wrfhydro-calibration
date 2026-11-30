@@ -63,6 +63,15 @@ That needs CHIRPS v3 and PDIR-Now for its own rain field, which is then overwrit
 **Making `forcing/spinup` and `forcing/bridge`.** These were built by `spinup_forcing.py 2024-09 2026-08` and
 `bridge_forcing.py 2026-09-01T01 2026-11-27T00`. Only their meteorology is kept.
 
+## Rebuild with the ×2.2 logistic factor (2026-11-30)
+
+Same rescaling, new factor file (step 01, section 5b), new output folders; the old `pardigreg_*` stay.
+```
+sbatch rescale22_job.sh        # PARDIG_FACTOR=.../pardig_factor_logistic22.npz; rescale_forcing22.py -> forcing/pardigreg22_{1617,1725,2026}
+```
+Job 1243998 (node, 16 tasks). Stage 1 of the PARDIG calibration (upper Daule, < 500 m) continues on `pardigreg_*`;
+stage 2 and the validation runs use `pardigreg22_*`.
+
 ## Slurm resources and runtime
 
 | Job | Partition / resources | Runtime |

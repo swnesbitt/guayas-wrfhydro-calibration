@@ -2,47 +2,30 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 03:05Z)
+## Current status (2026-11-30 04:05Z)
 
-Two WRF-Hydro calibrations are running side by side and will be compared with each other and with WRF-RRI Hydro.
+**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): RUNNING, iteration 2 of 10.**
+- Objective (lower is better): defaults 0.433; round-2 best 0.291 (current best); iteration 1 candidates 0.307, 0.324, 0.293.
+- Continues on the original `pardigreg_*` forcing (below 500 m the new factor differs by under 1 %).
 
-**PARDIG calibration: stage 1 RUNNING.**
-- What: the upper Daule (catchment above the Daule-Peripa dam) is calibrated against CELEC natural inflow. The four
-  seasons are January–May 2019, 2021, 2023 and 2025, on gauge-corrected regional PARDIG.
-- Started at about 02:08Z with `dds_launch5.sh 10 3`: 10 rounds × 3 candidates × 4 seasons, at most 12 jobs at once.
-- Now: iteration 0 (default parameters and the round-2 best) has 8 season jobs running; no rows in `dds_log.csv` yet.
-- Expected: about 40 min per round, so stage 1 finishes in about 7–9 h (around 10:00Z) if the nodes stay free.
-- Next: stage 2, the lower zone (dam → La Capilla) against CELEC La Capilla, on the same seasons.
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING, iteration 1 of 10.**
+- `res_f0` fixed at her 0.3098. Iteration 0 score (1 − her score; lower is better): defaults 0.938 (mean KGE 0.21),
+  round-2 best 1.615 (mean KGE −0.22). The round-2 set, tuned on PARDIG and natural inflow, does badly on her 2002–2003 setup.
 
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): DDS RUNNING.**
-- What WRF-RRI Hydro did (found in her `RRI_v3_2002_2003` project):
-  - two cold-start seasons, 1 Oct 2001 → scored 1 Jan – 31 May 2002, and 1 Oct 2002 → scored 1 Jan – 31 May 2003;
-  - targets GRDC daily flow at La Capilla and Vinces;
-  - objective 0.7 × min(KGE) + 0.3 × mean(KGE) over the four station-years;
-  - rain: IMERG Final, scaled monthly to CHIRPS v3, at 0.1°;
-  - reservoir: a constant release set by a calibrated starting fraction `res_f0` (0.31 in her set, 64 m³/s every day), with
-    no Baba transfer. The flood_v3 rule and Baba transfer came later, with her 2017 case and operations.
-- Built so far, matched to that setup:
-  - forcing Oct 2001 – May 2003 from her rain files, regridded with no scaling; basin rain totals agree with her files
-    to within 0.1 % (98.0 vs 98.1 mm Oct–Dec 2001; 1,747.6 vs 1,746.9 mm Jan–May 2002; 1,124.6 vs 1,124.2 mm Jan–May 2003);
-  - a Vinces output point matched by drainage area (4,403 km² vs GRDC's 4,400 km²);
-  - her reservoir treatment, through the same rule module: a constant release with `res_f0` **fixed at her calibrated 0.3098**
-    (64.14 m³/s), not re-calibrated;
-  - her objective, with the same 10 parameter multipliers as the PARDIG calibration over the whole domain.
-- Smoke test (2002, defaults) passed: dry start and reservoir start took effect; KGE 0.434 at La Capilla and 0.209 at
-  Vinces (her `w4_c09`: 0.756 and 0.798). The default model is too flashy at both gauges.
-- Now: DDS started 02:55Z (`dds_launch6.sh 10 3`): iteration 0 (defaults and the round-2 best), then 10 rounds ×
-  3 candidates × 2 seasons, at most 6 jobs at once. Expected: about 8 h (around 11:00Z) if the nodes stay free.
-- Details: [step 12](steps/12_rri_calibration/README.md).
+**PARDIG factor rebuilt with the ×2.2 logistic (step 01 §5b, step 02).** Forcing job 1243998 running (2016–17 done).
+Stage 2 and the validation runs will use `pardigreg22_*`.
 
-**Then: the comparison (step 13).**
-- Both calibrated parameter sets, and WRF-RRI Hydro, scored on 2017 at La Capilla, on both of her windows. WRF-RRI Hydro
-  scored 0.549 from 1 Jan to 31 May 2017 and 0.655 from 30 Nov 2016 to 30 May 2017.
-- Then on 2002–2003 at GRDC La Capilla and Vinces, on 2018–2024, and on the 2026 test, alongside the parameters now in
-  operations (round 5).
-- For 2017 onward both sets run with the operational reservoir rule (flood_v3 + Baba), as WRF-RRI Hydro's 2017 validation did.
+**Next:** stage 2 of the PARDIG calibration (lower zone, La Capilla), then the comparison (step 13).
 
-**Operations:** unchanged; WRF-Hydro forecasts still use round 5, and the tablero uses WRF-RRI Hydro.
+**Operations:** unchanged (round 5; the tablero uses WRF-RRI Hydro).
+
+## 2026-11-30 ~04:15Z: smooth PARDIG elevation factor, ×2.2 ceiling
+
+- The regional factor used step bands (×1.27 → ×1.74 at 2,500 m). Replaced by the logistic with a ×2.2 ceiling, with the
+  regional station adjustment tapered out between 1,500 and 3,000 m (step 01 §5b). Domain mean ×1.418 (was ×1.407).
+- Highland check on INAMHI hourly gauges, 11 Sep – 27 Oct 2026 (no wet-season data exist): ×2.0–2.2 above 3,500 m where
+  PARDIG totals are meaningful; ×2.5+ only from small totals. Steve chose ×2.2.
+- Forcing rebuilt to `forcing/pardigreg22_*` (job 1243998).
 
 ## 2026-11-30 03:05Z: RRI calibration built, smoke test passed, DDS started
 

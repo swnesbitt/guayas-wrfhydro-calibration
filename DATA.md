@@ -64,3 +64,6 @@ No observations are copied into this repository; scripts read them in place.
 | per-season `score.json` | 08–10 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/evals/<tag>/y<year>/score.json` | scores only, `results/calib5_scores.csv` |
 | LDASIN forcing for the RRI calibration, Oct 2001 – May 2003 (ERA5-Land + Deffi's rain) | 12 | `/data/elnino-ec/a/snesbitt/wrfhydro/forcing/rri2002_2003/` | no (regenerate) |
 | per-season `score.json`, RRI calibration | 12 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib6/evals/<tag>/y<year>/score.json` | scores only |
+| `pardig_factor_logistic22.npz` (×2.2 logistic, regional adjustment tapered 1,500–3,000 m) | 01 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/pardig_factor_logistic22.npz` | no (regenerate with `make_factor_logistic22.py`) |
+| LDASIN forcing with the ×2.2 factor, `pardigreg22_{1617,1725,2026}` | 02 | `/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_*/` | no (regenerate) |
+| Highland check tables and results | 01 | `/data/elnino-ec/a/snesbitt/pardig_hist/highland_check/` | figure only |
