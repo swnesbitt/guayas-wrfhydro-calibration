@@ -1,4 +1,7 @@
 tag,objective,status,seasons_done
 smoke_default,,partial,2017
-it000_c2best,,running,
-it000_default,,running,
+it000_c2best,0.29146,complete,2019 2021 2023 2025
+it000_default,0.43302,complete,2019 2021 2023 2025
+it001_0,,running,
+it001_1,,running,
+it001_2,,running,

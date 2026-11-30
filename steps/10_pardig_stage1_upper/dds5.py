@@ -23,7 +23,7 @@ C2BEST = {"refkdt_mult": C2["refkdt"] / 3.0, "slope_mult": C2["slope"] / 0.1, "b
           "coeff_mult": C2["coeff"] / 1.0}
 YEARS = [y for y, v in json.load(open(f"{C}/years5.json")).items() if v["role"] == "calib"]
 PROD = ("rri_ec", "rri_post", "mpas_post", "mpasvec", "mpas_clean", "wrfdatos", "tablero", "ensview", "veccycle")
-MAXJOBS = 15
+MAXJOBS = 12   # 2026-11-30: leaves room for the option-1 (calib6) runs
 sys.path.insert(0, C); import apply_zone5
 
 def sh(c): return subprocess.run(c, shell=True, capture_output=True, text=True).stdout

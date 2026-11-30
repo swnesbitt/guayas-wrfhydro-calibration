@@ -1,1 +1,3 @@
 iter;tag;objective;accepted;params
+0;it000_default;0.43302;0;{"refkdt_mult": 1.0, "slope_mult": 1.0, "bexp_mult": 1.0, "smcmax_mult": 1.0, "dksat_mult": 1.0, "ovrough_mult": 1.0, "retdep_mult": 1.0, "mann_mult": 1.0, "zmax_mult": 1.0, "coeff_mult": 1.0}
+0;it000_c2best;0.29146;1;{"refkdt_mult": 0.7362858085148839, "slope_mult": 7.109272422817828, "bexp_mult": 1.7558090150473107, "smcmax_mult": 0.8127407573329398, "dksat_mult": 0.31173682616427617, "ovrough_mult": 1.4296702107693293, "retdep_mult": 0.6595548454035675, "mann_mult": 0.7983348396766823, "zmax_mult": 1.7853988673593741, "coeff_mult": 0.1071805428828385}

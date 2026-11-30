@@ -19,7 +19,8 @@ W = "/data/elnino-ec/a/snesbitt/wrfhydro"; C = f"{W}/calib6"; BASE = f"{W}/calib
 P = {"refkdt_mult": (0.1 / 3, 4.0 / 3, False), "slope_mult": (0.0, 10.0, False), "bexp_mult": (0.4, 1.9, False),
      "smcmax_mult": (0.8, 1.2, False), "dksat_mult": (0.2, 10.0, True), "ovrough_mult": (0.2, 5.0, True),
      "retdep_mult": (0.1, 20.0, True), "mann_mult": (0.6, 1.6, False), "zmax_mult": (0.2, 5.0, False),
-     "coeff_mult": (0.001, 1.0, True), "res_f0": (0.3, 1.0, False)}
+     "coeff_mult": (0.001, 1.0, True)}
+# 2026-11-30 (Steve): res_f0 FIXED at her w4_c09 value 0.30978 (not calibrated); it stays in every parameter dict as a constant.
 F0_W4C09 = 0.30978070669486146
 C2 = json.load(open(f"{W}/calib2/best_only.json"))
 C2BEST = {"refkdt_mult": C2["refkdt"] / 3.0, "slope_mult": C2["slope"] / 0.1, "bexp_mult": C2["bexp_mult"],
