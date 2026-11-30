@@ -14,11 +14,12 @@ The search is Dynamically Dimensioned Search (Tolson & Shoemaker 2007), batch va
 - Log-scaled parameters are perturbed in log space.
 
 The DDS runs as follows:
-- **Candidates:** K = **8** per round, generated from the current best.
-- **Evaluation:** each candidate is **one** season job (2017), and its objective is that season's score. The driver takes
-  the calibration seasons from `years5.json` (role `calib`), so `dds5.py` itself did not change.
-- **Rounds:** **12** after iteration 0, so 2 + 12 × 8 = **98 evaluations = 98 season jobs**.
-- **Launch:** `./dds_launch5.sh 12 8`.
+- **Candidates:** K = **3** per round, generated from the current best.
+- **Evaluation:** each candidate is **four** season jobs (2019, 2021, 2023, 2025), and its objective is the mean of the
+  season scores. The driver takes the calibration seasons from `years5.json` (role `calib`).
+- **Rounds:** **10** after iteration 0, so (2 + 10 × 3) × 4 = **128 season jobs**; at most 12 at once (`MAXJOBS = 12`,
+  leaving room for option 1, step 13).
+- **Launch:** `./dds_launch5.sh 10 3`.
 - **Seed:** the RNG seed is 20261130.
 
 | Multiplier | Range (× default) | Absolute range | Scale |
@@ -55,14 +56,14 @@ If you are on another cluster, replace `production_pending()` with your own rule
 
 ```bash
 cd /data/elnino-ec/a/snesbitt/wrfhydro/calib5
-./dds_launch5.sh 12 8       # background driver on the LOGIN node; pid -> logs/dds.pid, log -> logs/dds.log
-                             # args: n_iter K (defaults 8 3; calib5 uses 12 8)
+./dds_launch5.sh 10 3       # background driver on the LOGIN node; pid -> logs/dds.pid, log -> logs/dds.log
+                             # args: n_iter K (defaults 8 3; calib5 uses 10 3)
 # stop submitting (running seasons finish):
 kill $(cat logs/dds.pid)
 # also cancel calib5 season jobs (only these):
 squeue -u $USER -h -o '%i %j' | awk '$2 ~ /^wrfh_cal5_/ {print $1}' | xargs -r scancel
 # resume: same command. It replays the RNG from dds_log.csv (identical candidates) and skips seasons whose status is done.
-./dds_launch5.sh 12 8
+./dds_launch5.sh 10 3
 ```
 
 ## Runtime

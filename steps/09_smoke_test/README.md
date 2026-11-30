@@ -50,6 +50,6 @@ run on 2026-11-29.
 Those three errors are what the upper-zone parameters can fix.
 
 The archived five-season run's `it000_default` repeated this configuration and reproduced the 2017 season exactly (KGE 0.5663,
-objective 0.50384), so the runs are deterministic. The 2017-only DDS's iteration 0 should give the same number again.
+objective 0.50384), so the runs are deterministic. 2017 is now a validation season (option 2), so this run is also the 2017 validation score of the default parameters.
 
 **Check:** `evals/smoke_default/y2017/status` reads `done`, and `wall.txt` reads `model rc=0`.

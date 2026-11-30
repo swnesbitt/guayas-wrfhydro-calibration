@@ -1,25 +1,31 @@
-# calib5 progress log
+# Progress log: calib5 (option 2) and calib6 (option 1)
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 02:05Z)
+## Current status (2026-11-30 02:35Z)
 
-- **Stage 1 (upper Daule, natural inflow, 2017 season): RUNNING.** DDS was relaunched at about 02:00Z as
-  `dds_launch5.sh 12 8` (12 rounds × 8 candidates × 1 season).
-  - Iteration 0 (`it000_default`, `it000_c2best`) is running: jobs 1243756/1243757, started 02:02Z.
-  - `dds_log.csv` has no rows yet.
-  - **Expected:** about 40 min per round, so stage 1 should finish around 10:00–11:00Z on 2026-11-30 if production stays light.
-- **Expected iteration-0 values.** The same 2017 configurations ran on 2026-11-29 (archived), which gives a preview of iteration 0:
-
-  | Set | Objective | KGE |
-  |---|---|---|
-  | defaults | 0.504 | 0.566 |
-  | round-2 best as upper-zone multipliers | 0.363 | 0.637 |
-
-  The runs are deterministic, so iteration 0 should reproduce these values.
-- **Stage 2** (lower zone, La Capilla): not started; it needs `score5_lower.py` and `dds5_lower.py` (step 11).
-- **Validation and test** (step 12): not started.
+- **Option 2, calib5 stage 1 (upper Daule, natural inflow), seasons 2019/2021/2023/2025: RUNNING.**
+  Launched 02:31Z as `dds_launch5.sh 10 3` (10 rounds × 3 candidates × 4 seasons, at most 12 jobs). Iteration 0 is the
+  defaults and the round-2 best. Expected: about 7–9 h.
+- **Option 1, calib6 (WRF-RRI Hydro's calibration: Jan–May 2002 and 2003, GRDC La Capilla and Vinces, Deffi's rain): BEING BUILT.**
+  Forcing for Oct 2001 – May 2003, the Vinces output point and a 2002 smoke test come first; then DDS (at most 6 jobs).
+- **Stage 2** (option 2, lower zone, La Capilla) and the **comparison** (step 12): not started.
 - **Operations:** still on the round-5 parameters.
+
+## 2026-11-30 ~02:30Z: two calibrations, compared (options 1 and 2)
+
+**Finding.** WRF-RRI Hydro was *not* calibrated on 2017. Its parameter set `w4_c09` comes from a wave calibration on
+January–May 2002 and 2003 against GRDC La Capilla and Vinces (KGE 0.756/0.665 La Capilla, 0.798/0.625 Vinces), with IMERG
+rain corrected with CHIRPS. The 2017 case (scored 1 Jan – 31 May 2017 against CELEC La Capilla, KGE 0.549) chose the
+operational configuration and serves as its validation. The GRDC Vinces series ends in 2005.
+
+**Decision.** Steve: *"do 1 and 2 and compare"*.
+- **Option 1 (calib6):** calibrate exactly as WRF-RRI Hydro: 2002 and 2003, GRDC La Capilla + Vinces, Deffi's rain; validate on 2017.
+- **Option 2 (calib5):** calibrate on PARDIG seasons 2019, 2021, 2023, 2025; validate on 2017 and 2018, 2020, 2022, 2024; test 2026.
+
+**How it was done.**
+- The 2017-only calib5 run (iteration 0 only, launched ~02:00Z) was stopped and archived in `calib5/archive_2017only_20261130/`.
+- `years5.json` roles changed; `MAXJOBS` lowered to 12 so calib6 can run alongside.
 
 ## 2026-11-30 ~02:00Z: calibration and validation changed to match WRF-RRI Hydro
 

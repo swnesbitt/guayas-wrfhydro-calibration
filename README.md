@@ -48,11 +48,12 @@ calib5 is validated.
 | 05 | [`05_reservoir_rule`](steps/05_reservoir_rule/) | the flood_v3 + Baba rule, with its regression check against RRI | seconds |
 | 06 | [`06_cold_start`](steps/06_cold_start/) | `domains/base_dry`: soils at the wilting point; reservoir at S0_clim 1.83 × 10⁹ m³; empty inflow window | seconds |
 | 07 | [`07_zones`](steps/07_zones/) | upper-Daule zone (4,188 km²) and the stage-2 lower zone | minutes |
-| 08 | [`08_seasons_and_scoring`](steps/08_seasons_and_scoring/) | `years5.json` (calibrate 2017; validate RRI's window + 2018–2025; test 2026), `score5.py`, `run_season5.sh` | n/a |
+| 08 | [`08_seasons_and_scoring`](steps/08_seasons_and_scoring/) | `years5.json` (option 2: calibrate 2019/21/23/25; validate 2017 + 2018/20/22/24; test 2026), `score5.py`, `run_season5.sh` | n/a |
 | 09 | [`09_smoke_test`](steps/09_smoke_test/) | 2017 season, defaults: KGE 0.566, objective 0.504 | 36 min |
-| 10 | [`10_calibration_stage1_upper`](steps/10_calibration_stage1_upper/) | DDS over 10 multipliers in the upper zone, 2017 season, natural inflow; 12 rounds × 8 candidates | ~8–9 h (98 jobs) |
-| 11 | [`11_calibration_stage2_lower`](steps/11_calibration_stage2_lower/) | DDS in the lower zone on La Capilla, 2017 (**planned**) | ~8–9 h |
-| 12 | [`12_validation_and_test`](steps/12_validation_and_test/) | La Capilla on RRI's window, validation 2018–2025, 2026 test, comparison with WRF-RRI Hydro (**planned**) | ~1 h |
+| 10 | [`10_calibration_stage1_upper`](steps/10_calibration_stage1_upper/) | DDS over 10 multipliers in the upper zone, 4 seasons, natural inflow; 10 rounds × 3 candidates | ~7–9 h (122 jobs) |
+| 11 | [`11_calibration_stage2_lower`](steps/11_calibration_stage2_lower/) | DDS in the lower zone on La Capilla, same 4 seasons (**planned**) | ~8–9 h |
+| 12 | [`12_validation_and_test`](steps/12_validation_and_test/) | 2017 (RRI's validation season), 2002–2003, 2018–2024, 2026: option 1 vs option 2 vs WRF-RRI Hydro (**planned**) | ~1–2 h |
+| 13 | [`13_option1_rri_calibration`](steps/13_option1_rri_calibration/) | option 1 (calib6): WRF-RRI Hydro's own calibration, Jan–May 2002 and 2003, GRDC La Capilla + Vinces, Deffi's rain (**being built**) | ~6–8 h |
 
 **From a clean machine:**
 1. Create the conda envs (`envs/`).

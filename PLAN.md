@@ -11,8 +11,13 @@ Get WRF-Hydro parameters for the Guayas basin that rest on three things:
 - an initialization identical to WRF-RRI Hydro's, so the two models can be compared like for like and the parameters do not absorb a different start;
 - a two-stage, zone-by-zone calibration that matches how WRF-RRI Hydro splits the basin at the Daule-Peripa dam.
 
-Calibration and validation follow WRF-RRI Hydro's own: calibrate on the 2017 case, then validate on RRI's La Capilla window.
-On top of that come independent seasons (2018–2025) and a 2026 test, which RRI does not have.
+Two calibrations run side by side and are compared (Steve, 2026-11-30: *"do 1 and 2 and compare"*):
+- **Option 1 (calib6), WRF-RRI Hydro's own calibration:** January–May 2002 and 2003 against GRDC La Capilla and Vinces, with
+  Deffi's IMERG-corrected-with-CHIRPS rain; validation on the 2017 case.
+- **Option 2 (calib5), PARDIG seasons:** January–May 2019, 2021, 2023 and 2025 on regional gauge-corrected PARDIG;
+  validation on RRI's 2017 season plus 2018, 2020, 2022 and 2024; test 2026.
+Both use the same model build, domain, reservoir rule and RRI-style cold start (steps 03–07), and both are validated on 2017,
+the season WRF-RRI Hydro was checked on.
 
 ## Why restart (instead of continuing round 5)
 
@@ -50,24 +55,36 @@ On top of that come independent seasons (2018–2025) and a 2026 test, which RRI
    - **Upper:** the Daule-Peripa catchment, 4,188 km², D8-traced to the reservoir reaches.
    - **Lower:** dam → La Capilla, D8-traced to link 1520, minus the upper zone (about 5,000 km²).
    - Parameters are multiplied only inside a zone.
-6. **Seasons (step 08), the same as WRF-RRI Hydro (Steve, 2026-11-30: *"make the calibration and validation the same as RRI"*).**
-   - **Calibration:** the 2017 season only, RRI's calibration case. It runs 1 Oct 2016 → 31 May 2017 and is scored 1 Jan – 31 May 2017.
-   - **Validation, RRI's window:** La Capilla daily, 30 Nov 2016 – 30 May 2017, where WRF-RRI Hydro is compared with CELEC. Both models are in-sample there.
-   - **Validation, independent:** the seasons 2018–2025, each 1 Oct → 31 May and scored 1 Jan – 31 May.
+6. **Seasons (step 08), option 2 (calib5).** Each season runs 1 Oct → 31 May and is scored 1 Jan – 31 May.
+   - **Calibration:** 2019, 2021, 2023, 2025.
+   - **Validation, RRI's season:** 2017 (cold start 1 Oct 2016). La Capilla on both RRI windows: 1 Jan – 31 May 2017 (WRF-RRI
+     Hydro KGE 0.549, the run that set its operational configuration) and 30 Nov 2016 – 30 May 2017 (0.655 in the reports).
+     2017 is out of sample for both models.
+   - **Validation, other seasons:** 2018, 2020, 2022, 2024.
    - **Test:** 2026, run 1 Oct 2025 → 15 Nov 2026 and scored 1 Jan – 4 Nov.
+   - *History: a 2017-only calibration (iteration 0 only) is archived in `calib5/archive_2017only_20261130/`; it was dropped
+     when the RRI calibration turned out to be 2002–2003, not 2017.*
 7. **Smoke test (step 09).** Run 2017 with the defaults to prove the setup before spending the DDS budget.
 8. **Stage 1, upper zone (step 10).**
    - DDS on 10 multipliers (refkdt, slope, bexp, smcmax, dksat, ovrough, retdep, mann, zmax, coeff).
    - Target: CELEC **natural inflow** (`inflow − transfer_from_baba`) against the model's LAKEOUT inflow.
-   - Objective: (1 − KGE) + 0.3 |top-5 % volume − 1| on the 2017 season.
+   - Objective: (1 − KGE) + 0.3 |top-5 % volume − 1|, averaged over the four calibration seasons.
    - Iteration 0 is the defaults and the round-2 whole-domain best (as multipliers, upper zone only).
-   - Then 12 rounds × 8 candidates × 1 season: 98 season jobs, gated behind production.
+   - Then 10 rounds × 3 candidates × 4 seasons (`dds_launch5.sh 10 3`), at most 12 jobs at once, gated behind production.
    - *A five-season version (2017/19/21/23/25, 3 candidates per round) ran iterations 0–2 on 29–30 Nov 2026. It is archived in `calib5/archive_5season_20261130/`.*
 9. **Stage 2, lower zone (step 11).**
-   - Same algorithm and the same 2017 season, with the upper zone fixed at the stage-1 best.
+   - Same algorithm and the same four seasons, with the upper zone fixed at the stage-1 best.
    - Target: **La Capilla** (CELEC `Q_lacapilla`, frxst link 1520).
-10. **Validation, test, comparison (step 12).**
-    - Score La Capilla on RRI's window, 30 Nov 2016 – 30 May 2017, against WRF-RRI Hydro's KGE 0.655.
+10. **Option 1, RRI's calibration (step 13, calib6).**
+    - Seasons: cold start 1 Oct 2001 (scored 1 Jan – 31 May 2002) and 1 Oct 2002 (scored 1 Jan – 31 May 2003), same dry start and reservoir.
+    - Rain: Deffi's IMERG corrected with CHIRPS, regridded to the WRF-Hydro grid; ERA5-Land for the other variables.
+    - Targets: GRDC daily discharge at La Capilla (3844400) and Vinces (3844450); objective the mean of 1 − KGE over the four
+      station-years, as in her wave calibration. CELEC data do not exist before 2013, so there is no inflow target.
+    - Parameters: the same 10 multipliers over the whole domain (her calibration is not split by zone).
+    - DDS about 10 rounds × 3 candidates × 2 seasons, at most 6 jobs at once.
+11. **Validation, test, comparison (step 12).** For the best set of each option:
+    - 2017 La Capilla on both RRI windows and 2017 natural inflow, next to WRF-RRI Hydro (0.549 and 0.655);
+    - 2002/2003 at GRDC La Capilla and Vinces, next to WRF-RRI Hydro's calibration scores;
     - Score natural inflow, La Capilla, reservoir level and release on 2018–2025 and on 2026.
     - Compare with the RRI hindcast for 2018–2025, and with the round-5 parameters now in operations.
     - Switching operations to calib5 is a separate decision.
@@ -89,16 +106,23 @@ and from the RRI hindcast design (`rri/hindcast/README.md`, `code/ops_run_hc.py`
 - flood_v3 release rule (`release_rule_v3.json`).
 - S0_clim 1,830,838,667 m³ and S_june_clim 3,023,476,417 m³, from CELEC.
 
-**2017 calibration case:**
-- Runs 2016-10-01 → 2017-05-31 and is scored from 2017-01-01.
-- Stations: La Capilla and Vinces (GRDC IDs 3844400 and 3844450).
-- Calibrated with a Latin hypercube plus Bayesian optimization, in waves, stopping at KGE ≥ 0.8.
+**Calibration (parameter set `w4_c09`):**
+- January–May 2002 and January–May 2003, against GRDC daily discharge at La Capilla (3844400) and Vinces (3844450).
+  The GRDC series end in 2005.
+- Rain: IMERG corrected with CHIRPS; ET0 from ERA5-Land.
+- Latin hypercube plus Bayesian optimization, in waves, objective KGE.
+- KGE of the chosen set: La Capilla 0.756 (2002) and 0.665 (2003); Vinces 0.798 (2002) and 0.625 (2003).
+
+**2017 case (validation and choice of configuration):**
+- Runs 2016-10-01 → 2017-05-31, scored 1 Jan – 31 May 2017 against CELEC La Capilla (natural inflow as tie-break).
+- Chose the operational configuration (WRF rain bias-corrected, tidal DEM, tide, reservoir v2) with the `w4_c09` parameters:
+  run R6_wrfbc_w4_c09_tide, La Capilla KGE 0.549. Vinces was not scored (no data after 2005).
 
 **Hindcast:**
 - 1988–2025 with CHIRPS rain and ERA5-Land FAO-56 ET0.
 - Harmonic tide; the patched binary with the |err| fix; 12 OpenMP threads on h20 nodes.
 
-**Benchmark scores on 30/11/2016–30/05/2017** (inside its own calibration event):
+**Benchmark scores on 30/11/2016–30/05/2017** (WRF-RRI Hydro's 2017 validation case):
 
 | Target | KGE | r | bias | NSE |
 |---|---|---|---|---|
@@ -123,15 +147,15 @@ and from the RRI hindcast design (`rri/hindcast/README.md`, `code/ops_run_hc.py`
    - The model does not represent withdrawals, so simulated La Capilla can run up to about 60 m³/s high.
    - **Decision needed for stage 2:** score La Capilla directly (what WRF-RRI Hydro does, and what the design names), or
      score local flow with a fitted withdrawal.
-3. **No Vinces observations on keeling.** WRF-RRI Hydro is scored at Vinces as well, but calib5 cannot be. The data would
-   have to come from CELEC or INAMHI through the Prefectura.
+3. **Vinces observations end in 2005.** GRDC Vinces (on keeling, in Deffi's project) covers 1964–2005, so option 1 can use
+   it and option 2 cannot. Recent Vinces data would have to come from INAMHI through the Prefectura.
 4. **Radiation.** The forcing still estimates SWDOWN and LWDOWN from ERA5-Land *net* radiation. The downward fields have
    been downloaded but are not wired in. Changing them would mean redoing the calibration.
 5. **Regional factor provenance.** The script that made `pardig_factor.npz` was not saved. `regional_factor.py` reconstructs it
    to within 3 % (step 01). If the factor is ever refit, regenerate it with the script and record the version used.
-6. **One calibration season.** Matching RRI means calibrating on 2017 alone, the coastal El Niño year. An earlier round
-   showed that one-season calibrations can over-fit, so validation on 2018–2025 is the real test of the parameters.
-   If they fail there, revisit the choice of calibration seasons.
+6. **Rain consistency in option 1.** Option 1 calibrates on Deffi's satellite rain but forecasts and validates on PARDIG.
+   Parameters fitted to one rain product may not carry to another; the comparison with option 2 measures that.
+   The 2002–2003 runs also apply the 2013–2022 reservoir rule, as WRF-RRI Hydro did.
 7. **Interannual variation in PARDIG bias.** Gauge/PARDIG at the CELEC gauges ranges from 1.24 to 1.57 by year, but the
    factor is a single field for all years. A per-year or per-season factor is possible. It is not planned, because it
    cannot be applied to forecasts.

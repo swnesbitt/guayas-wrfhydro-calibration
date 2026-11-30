@@ -10,7 +10,7 @@ In WRF-RRI Hydro's setup this is the main model, which receives the dam release 
 - **Fixed base domain:** `domains/upper_best = apply_zone5.apply(domains/base_dry, …, best_params.json["upper"], zone_upper.npz)`.
   It keeps the same dry cold start and S0_clim reservoir (step 06).
 - **Candidates:** `apply_zone5.apply(domains/upper_best, evals/<tag>/DOMAIN, lower_params, zone_lower.npz, tag="params_lower.json")`.
-- **Free parameters:** the same 10 multipliers and ranges as stage 1, with the same DDS settings (`12 8`). For mann, coeff and zmax, the wider ranges
+- **Free parameters:** the same 10 multipliers and ranges as stage 1, with the same DDS settings (`10 3`, four seasons). For mann, coeff and zmax, the wider ranges
   from the earlier zone calibration can be considered (mann 0.5–3, coeff 0.05–3, zmax 0.3–4).
 - **Season:** the 2017 season only, scored 1 Jan – 31 May 2017, the same as WRF-RRI Hydro's calibration case.
 - **Objective:** La Capilla daily flow vs CELEC `Q_lacapilla`.
@@ -21,4 +21,4 @@ In WRF-RRI Hydro's setup this is the main model, which receives the dam release 
   - a `score5_lower.py`, which reads `frxst_pts_out.txt` and the CELEC La Capilla column;
   - a `dds5_lower.py` variant of `dds5.py`, with BASE = `domains/upper_best`, ZONE = `zone_lower.npz` and its own log.
   - When either exists, add it to `sync.sh` and to this folder.
-- **Resources:** the same as stage 1: 12 × 8 candidates on one season, about 98 jobs of about 36 min, 20 ranks, 48 GB.
+- **Resources:** the same as stage 1: (2 + 10 × 3) candidates × 4 seasons, about 128 jobs of about 36 min, 20 ranks, 48 GB.

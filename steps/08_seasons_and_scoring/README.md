@@ -2,27 +2,25 @@
 
 **Purpose:** this step fixes which wet seasons calibrate, validate and test the model, and how each season is scored.
 
-## Seasons (`years5.json`), the same as WRF-RRI Hydro (since 2026-11-30)
+## Seasons (`years5.json`, option 2, since 2026-11-30 02:30Z)
 
 | Role | Seasons (scored year Y) | Run | Score window | Forcing |
 |---|---|---|---|---|
-| **Calibration** | **2017 only**: the WRF-RRI Hydro 2017 case | 1 Oct 2016 01Z → 31 May 2017 23Z | 1 Jan – 31 May 2017 | `pardigreg_1617` |
-| Validation, RRI window | 2017 | (same run) | **La Capilla, 30 Nov 2016 – 30 May 2017**, RRI's comparison window (182 days) | (same run) |
-| Validation, independent | 2018 – 2025 (8 seasons) | 1 Oct (Y−1) 01Z → 31 May Y 23Z | 1 Jan – 31 May | `pardigreg_1725` |
-| Test | 2026 | 1 Oct 2025 01Z → 15 Nov 2026 23Z | 1 Jan – 15 Nov (CELEC ends 2026-11-04) | `pardigreg_1725,pardigreg_2026` |
+| **Calibration** | 2019, 2021, 2023, 2025 | 1 Oct (Y−1) 01Z → 31 May Y 23Z | 1 Jan – 31 May | `pardigreg_1725` |
+| Validation, RRI's season | 2017 | 1 Oct 2016 01Z → 31 May 2017 23Z | La Capilla 1 Jan – 31 May 2017 and 30 Nov 2016 – 30 May 2017; natural inflow | `pardigreg_1617` |
+| Validation, other | 2018, 2020, 2022, 2024 | 1 Oct (Y−1) 01Z → 31 May Y 23Z | 1 Jan – 31 May | `pardigreg_1725` |
+| Test | 2026 | 1 Oct 2025 01Z → 15 Nov 2026 23Z | 1 Jan – 4 Nov (end of CELEC data) | `pardigreg_1725,pardigreg_2026` |
 
-**Why only 2017.** Steve, 2026-11-30: *"make the calibration and validation the same as RRI"*. WRF-RRI Hydro is calibrated on its 2017 case
-(`RRI_2017_case/config.json`: period 2016-10-01 → 2017-05-31, eval_start 2017-01-01). It is compared with CELEC at La Capilla over
-30 Nov 2016 – 30 May 2017, and both models are in-sample there.
-
-The seasons 2018–2025 and the 2026 test are independent checks that WRF-RRI Hydro does not have. The RRI hindcast covers 2018–2025
-with different rain, so it can be compared there.
+**Why these seasons.** WRF-RRI Hydro was calibrated on January–May 2002 and 2003 (GRDC La Capilla and Vinces) and
+validated on its 2017 case. PARDIG does not cover 2002–2003, so option 2 calibrates on other PARDIG wet seasons and keeps
+2017 out of sample, so both models are compared on the same validation season. Option 1 (step 13) reproduces the
+2002–2003 calibration itself.
 
 **Why cold starts.** Each season is an independent cold start (step 06), so no season carries a state calibrated in another,
-and validation seasons can run in parallel.
+and seasons can run in parallel.
 
-*An earlier five-season calibration (2017/2019/2021/2023/2025, iterations 0–2, 29–30 Nov 2026) was stopped and archived in
-`calib5/archive_5season_20261130/`.*
+*History: a five-season calibration (2017/19/21/23/25, 29–30 Nov) and a 2017-only calibration (30 Nov, iteration 0) were
+stopped and archived in `calib5/archive_5season_20261130/` and `calib5/archive_2017only_20261130/`.*
 
 ## Objective (`score5.py`, stage 1)
 

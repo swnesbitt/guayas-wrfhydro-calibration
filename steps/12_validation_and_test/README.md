@@ -1,27 +1,22 @@
-# Step 12: Validation, test, and comparison with WRF-RRI Hydro (PLANNED)
+# Step 12: Validation, test, and comparison of options 1 and 2 with WRF-RRI Hydro (PLANNED)
 
 **Purpose:** score the final stage-1 + stage-2 parameters on seasons the DDS never saw, then compare with WRF-RRI Hydro.
 
-## Plan (matches WRF-RRI Hydro's validation, plus checks RRI lacks)
+## Plan: compare option 1 (calib6) and option 2 (calib5) with WRF-RRI Hydro
 
-1. **Final domain.** Chain `apply_zone5` twice: upper best, then lower best, both on `domains/base_dry`.
-2. **RRI's validation window.**
-   - Score **La Capilla, daily, 30 Nov 2016 – 30 May 2017** (182 days), from the 2017 calibration run.
-   - This is the window where WRF-RRI Hydro is compared with CELEC (`rri/hindcast/README.md` validation gate). **Both models are in-sample here.**
-   - WRF-RRI Hydro's scores there: La Capilla KGE 0.655 (r 0.885, bias 1.27, NSE 0.51) and natural inflow KGE 0.577 (r 0.685, bias 1.27).
-   - Score natural inflow and the reservoir level on the same days.
-3. **Independent seasons 2018–2025** (`years5.json` role `valid`, 8 seasons).
-   - Run each with `run_season5.sh <eval_dir> <Y>`: about 36 min, and all 8 can run at once.
-   - Score natural inflow, La Capilla, the reservoir level (CELEC `level_res`) and the release over 1 Jan – 31 May.
-   - The RRI hindcast (`rri/hindcast`, CHIRPS rain, 1988–2025) gives WRF-RRI Hydro's La Capilla for the same years. Note that its rain differs from ours.
-4. **Test season 2026.**
-   - Runs 1 Oct 2025 → 15 Nov 2026 and is scored 1 Jan → 4 Nov 2026, the end of the CELEC data on keeling.
-   - Its forcing is `pardigreg_1725,pardigreg_2026`. No WRF-RRI Hydro run covers it.
-5. **Vinces:** no observations are available on keeling, so Vinces cannot be scored.
-6. **Before operations.**
-   - Operations keep the round-5 parameters until the calib5 parameters beat them on steps 3 and 4.
-   - Compare the calib5 final with the round-5 domain on the same seasons and the same forcing.
-   - Switching operations is a separate decision for Steve. It is not part of this repository.
+For the best set of each option (option 2: upper then lower zone chained with `apply_zone5`; option 1: whole domain):
+
+1. **2017, WRF-RRI Hydro's validation season** (out of sample for both options, run on `pardigreg_1617`):
+   - La Capilla, 1 Jan – 31 May 2017: WRF-RRI Hydro KGE **0.549** (run R6_wrfbc_w4_c09_tide, `RRI_2017_case/report/table_2017.csv`).
+   - La Capilla, 30 Nov 2016 – 30 May 2017: WRF-RRI Hydro KGE **0.655** (r 0.885, bias 1.27, NSE 0.51).
+   - Natural inflow (CELEC `inflow − transfer_from_baba`): WRF-RRI Hydro KGE 0.577 on the second window.
+2. **2002 and 2003, WRF-RRI Hydro's calibration seasons** (GRDC La Capilla and Vinces, Deffi's rain): her KGE 0.756/0.665
+   (La Capilla) and 0.798/0.625 (Vinces). In sample for option 1, out of sample for option 2.
+3. **Seasons 2018, 2020, 2022, 2024** and the **2026 test** on PARDIG: natural inflow, La Capilla, reservoir level and release.
+4. **Round 5 (operations)** on the same seasons, as the baseline to beat before any switch of operations (Steve decides).
+
+The script is `calib6/compare.py` (written with option 1). Outputs: `results/compare_options.csv` (scores only) and a KGE
+figure by season and target for option 1, option 2, WRF-RRI Hydro and round 5.
 
 **New code needed:** a scorer that reads `frxst_pts_out.txt` (La Capilla, link 1520) for an arbitrary window, which the stage-2
 scorer can share.
