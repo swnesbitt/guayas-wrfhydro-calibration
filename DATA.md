@@ -61,6 +61,6 @@ No observations are copied into this repository; scripts read them in place.
 | LDASIN forcing `pardigreg_{1617,1725,2026}` (~19 GB) | 02 | `/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg_{1617,1725,2026}/` | no (regenerate) |
 | `domain/DOMAIN`, `domains/base_dry` | 04, 06 | `/data/elnino-ec/a/snesbitt/wrfhydro/domain/DOMAIN`, `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/domains/base_dry` | no (regenerate) |
 | `zone_upper.npz` | 07 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/zone_upper.npz` | no (regenerate; `zone_upper.json` summary is in step 07) |
-| per-season `score.json` | 08–10 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/evals/<tag>/<year>/score.json` | scores only, `results/calib5_scores.csv` |
+| per-season `score.json` | 08–10 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib5/evals/<tag>/y<year>/score.json` | scores only, `results/calib5_scores.csv` |
 | LDASIN forcing for the RRI calibration, Oct 2001 – May 2003 (ERA5-Land + Deffi's rain) | 12 | `/data/elnino-ec/a/snesbitt/wrfhydro/forcing/rri2002_2003/` | no (regenerate) |
-| per-season `score.json`, RRI calibration | 12 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib6/evals/<tag>/<year>/score.json` | scores only |
+| per-season `score.json`, RRI calibration | 12 | `/data/elnino-ec/a/snesbitt/wrfhydro/calib6/evals/<tag>/y<year>/score.json` | scores only |
