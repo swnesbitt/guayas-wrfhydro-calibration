@@ -1,0 +1,25 @@
+# private observations and model data never belong here (see DATA.md)
+*.parquet
+*.xlsx
+*.nc
+*.npy
+*.zarr/
+*.tif
+*.zip
+*.log
+*.exe
+*.mod
+*.o
+daily.csv
+station_ratios.csv
+celec_*.csv
+*_obs*.csv
+fortran_out.csv
+ref_out.csv
+*LDASIN*
+*LDASOUT*
+*CHRTOUT*
+RESTART.*
+HYDRO_RST.*
+__pycache__/
+.ipynb_checkpoints/

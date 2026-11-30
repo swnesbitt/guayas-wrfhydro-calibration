@@ -1,0 +1,137 @@
+diff --git a/wrfhydro_gis/Create_SoilProperties_and_Hydro2D.py b/wrfhydro_gis/Create_SoilProperties_and_Hydro2D.py
+index 1df3352..46289b7 100644
+--- a/wrfhydro_gis/Create_SoilProperties_and_Hydro2D.py
++++ b/wrfhydro_gis/Create_SoilProperties_and_Hydro2D.py
+@@ -60,7 +60,7 @@ from argparse import ArgumentParser
+ 
+ #### Land cover classification system?
+ # Options: ["USGS", "MODIS"]
+-landClass = "USGS"
++landClass = "MODIS"                                     # LOCAL: Guayas geo_em is MODIFIED_IGBP_MODIS_NOAH
+ 
+ # Select which soil parameter set to use from SOILPARM.TBL ['STAS', 'STAS-RUC']
+ soilparm_set = 'STAS'
+diff --git a/wrfhydro_gis/wrfhydro_functions.py b/wrfhydro_gis/wrfhydro_functions.py
+index ce01c4d..188d91a 100644
+--- a/wrfhydro_gis/wrfhydro_functions.py
++++ b/wrfhydro_gis/wrfhydro_functions.py
+@@ -2905,7 +2905,7 @@ def Routing_Table(projdir, rootgrp, grid_obj, fdir, strm, Elev, Strahler, gages=
+ 
+     # Resolve issue where LINKID values are present that do not correspond to a vector ID (10/25/2020)
+     grid_reach_IDs = numpy.unique(strm_link_arr[strm_link_arr!=NoDataVal])
+-    missing_reach_IDs = grid_reach_IDs[~numpy.in1d(grid_reach_IDs, vector_reach_IDs)]
++    missing_reach_IDs = grid_reach_IDs[~numpy.isin(grid_reach_IDs, vector_reach_IDs)]
+     print('        Eliminating {0} IDs in LINKID grid that could not be resolved in stream vector layer.'.format(missing_reach_IDs.shape[0]))
+     print('          {0}'.format(missing_reach_IDs.tolist()))
+     channel_arr = rootgrp.variables['CHANNELGRID'][:]
+@@ -3689,7 +3689,7 @@ def nlinks_checker(rootgrp_FD,
+     FD8_grid = variables_FD[FD_FD8Var][:]
+ 
+     # Determine if any of the Flowdirection values are invalid and set to 0 if so
+-    invalid_FDs = ~numpy.in1d(FD8_grid, valid_FDs).reshape(FD8_grid.shape)
++    invalid_FDs = ~numpy.isin(FD8_grid, valid_FDs).reshape(FD8_grid.shape)
+     FD8_grid[invalid_FDs] = 0
+     del invalid_FDs
+ 
+@@ -3790,7 +3790,7 @@ def get_inflow_segs(FLWBarr, localLk, FromComIDs, FromSegs, LakeAssociation=Lake
+     # Find all headwater segments as start points
+     ToSeg_keys = Lake_Links[FLID]                                               # Array of all lake links for this local lake
+     ToSeg_vals = numpy.array([FromComIDs.get(key) for key in ToSeg_keys])       # Array of all downstream links for all of the lake links
+-    ups = ToSeg_keys[~numpy.in1d(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
++    ups = ToSeg_keys[~numpy.isin(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
+     del ToSeg_keys, ToSeg_vals, Lake_Links
+ 
+     # Gather all inflow segments from lake 'headwater' segments
+@@ -3873,7 +3873,7 @@ def get_lake_routing_info(FLWBarr, localLk, Lake_LinkDict, accum_val, FromComIDs
+     # Find all headwater segments as start points
+     ToSeg_keys = numpy.unique(Lake_Links[FLID])                                 # Array of all unique lake links for this local lake
+     ToSeg_vals = numpy.unique(numpy.array([FromComIDs.get(key) for key in ToSeg_keys])) # Array of all unique downstream links for all of the lake links
+-    ups = ToSeg_keys[~numpy.in1d(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
++    ups = ToSeg_keys[~numpy.isin(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
+ 
+     # Find any non-assigned lake segments in the lake flow network by iterating down the network
+     newLakeLinks = {}                                                           # Dictionary to store new flowline:lake associations
+@@ -3937,7 +3937,7 @@ def get_lake_routing_info(FLWBarr, localLk, Lake_LinkDict, accum_val, FromComIDs
+     ToSeg_vals = numpy.unique(numpy.array([FromComIDs.get(key) for key in ToSeg_keys])) # Array of all unique downstream links for all of the lake links
+ 
+     # Re-gather the upstream segments for this lake
+-    ups = ToSeg_keys[~numpy.in1d(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
++    ups = ToSeg_keys[~numpy.isin(ToSeg_keys, ToSeg_vals)].tolist()              # List of all 'headwater' segments for this lake
+     del ToSeg_keys, ToSeg_vals                                                  # Free up memory
+ 
+     # Gather all inflow segments from lake 'headwater' segments. This may not account for oCONUS contributing links
+@@ -4029,9 +4029,9 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+     # 2) Create a sorting of lakes that will start with the lake which has the lowest HydroSeq value in it's flowlines
+     # Use indexing to grab elements common to both arrays while preserving order of one of the arrays (FLWBarr)
+     tic2 = time.time()
+-    commons = FLarr[numpy.in1d(FLarr[FLID], FLWBarr[FLID])]                     # An array of all of the flowlines in the flowline array that are common to the flowline-waterbody association array
++    commons = FLarr[numpy.isin(FLarr[FLID], FLWBarr[FLID])]                     # An array of all of the flowlines in the flowline array that are common to the flowline-waterbody association array
+     xsorted = numpy.argsort(commons[FLID])                                      # Find the sorted order for the array that is to be sorted
+-    ypos = numpy.searchsorted(commons[xsorted][FLID], FLWBarr[numpy.in1d(FLWBarr[FLID], FLarr[FLID])][FLID]) # Search only the common values between arrays
++    ypos = numpy.searchsorted(commons[xsorted][FLID], FLWBarr[numpy.isin(FLWBarr[FLID], FLarr[FLID])][FLID]) # Search only the common values between arrays
+     indices = xsorted[ypos]
+     commons2 = commons[indices]                                                 # Re-order the input array to match the comparison array order
+     del commons, xsorted, ypos, indices
+@@ -4060,7 +4060,7 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+     tic2 = time.time()                                                          # Reset the counter to provide progressive print statements
+     seen = []                                                                   # Lakes in this list have been 'seen', or reviewed
+     if subset is not None:
+-        LakeSeq = LakeSeq[numpy.in1d(LakeSeq[FLID], subset[FLID])]              # Subset the list of lakes to a subset array if requested
++        LakeSeq = LakeSeq[numpy.isin(LakeSeq[FLID], subset[FLID])]              # Subset the list of lakes to a subset array if requested
+         print('        Subsetted the lakes from {0} to {1} based on a provided subset array.'.format(LakeSeqsize, LakeSeq.shape[0]))
+ 
+     for LakeID in LakeSeq[FLID]:
+@@ -4087,7 +4087,7 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+ 
+         # See if any of the inflow links are on other lakes
+         counter2 = 0                                                            # Counter to keep track of lakes immediately upstream for each lake
+-        num_uplakes = FLWBarr[numpy.in1d(FLWBarr[FLID], inflows)][LakeAssociation].tolist()   # This will be a list of lakes that are associated with this current lake's inflows
++        num_uplakes = FLWBarr[numpy.isin(FLWBarr[FLID], inflows)][LakeAssociation].tolist()   # This will be a list of lakes that are associated with this current lake's inflows
+         if LakeID in num_uplakes:                                               # Check to make sure lake doesn't flow into itself
+             # If the upstream lake is the same ID as the current lake, log the issue
+             num_uplakes.remove(LakeID)                                          # If it does, remove that lake to elminate a flow loop
+@@ -4105,7 +4105,7 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+                 continue
+             Old_New_LakeComID[uplake] = LakeID                                  # This will give the upstream lake the ID of the downstream lake it flows directly into
+             inflows2 = get_inflow_segs(FLWBarr, uplake, FromComIDs, FromSegs, LakeAssociation=LakeAssociation)   # Get all of the upstream lake's inflows and associate these flowlines with the new LakeID
+-            uplakes2 = FLWBarr[numpy.in1d(FLWBarr[FLID], inflows2)][LakeAssociation].tolist() # Get all the upstream lakes for this lake
++            uplakes2 = FLWBarr[numpy.isin(FLWBarr[FLID], inflows2)][LakeAssociation].tolist() # Get all the upstream lakes for this lake
+             if uplake in uplakes2:
+                 uplakes2.remove(uplake)                                         # Remove any flow loops
+             num_uplakes += uplakes2                                             # Add these new upstream lakes to the list of upstream lakes
+@@ -4121,7 +4121,7 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+             print('        Altering {0} lake COMID value(s) to {1} from: {2}'.format(len(to_alter), LakeID, to_alter))
+             for item in to_alter:
+                 problem_lakes = set_problem(problem_lakes, LakeID, 'Upstream segment for {0} belongs to another lake [{1}]'.format(LakeID, item))
+-            FLWBarr[LakeAssociation][numpy.in1d(FLWBarr[LakeAssociation], numpy.array(to_alter))] = LakeID  # Change all the IDs of the upstream lakes at once to the current lake ID
++            FLWBarr[LakeAssociation][numpy.isin(FLWBarr[LakeAssociation], numpy.array(to_alter))] = LakeID  # Change all the IDs of the upstream lakes at once to the current lake ID
+             Lake_LinksList, inflows, SegVals, SegVals2, ups, newLakeLinks = get_lake_routing_info(FLWBarr, LakeID, Lake_LinkDict, accum_val, FromComIDs, FromSegs, LakeAssociation=LakeAssociation)
+         Lake_LinksList2 = Lake_LinksList + inflows.tolist()                     # Add all lake links to all inflows
+         if debug:
+@@ -4282,8 +4282,8 @@ def Lake_Link_Type(FLWBarr, FromComIDs, FLarr, subset=None, LakeAssociation=Lake
+     del Lake_Link_Type_COMID, Lake_Link_Type, Lake_Link_Type_WBAREACOMI, dtype1, dtype2, Lake_LinkDict
+ 
+     # Remove WBAREACOMI association for the multiple outlets (other than that with max flow)
+-    FLWBarr = FLWBarr[~numpy.in1d(FLWBarr[FLID], numpy.array(Remove_Association))]   # Remove from the array any items that need the association removed
+-    Lake_Link_Type_arr[LakeAssociation][numpy.in1d(Lake_Link_Type_arr[FLID], numpy.array(Remove_Association))] = 0  # Old Way (left alot of zeros) Remove WBAREACOMI lake associations
++    FLWBarr = FLWBarr[~numpy.isin(FLWBarr[FLID], numpy.array(Remove_Association))]   # Remove from the array any items that need the association removed
++    Lake_Link_Type_arr[LakeAssociation][numpy.isin(Lake_Link_Type_arr[FLID], numpy.array(Remove_Association))] = 0  # Old Way (left alot of zeros) Remove WBAREACOMI lake associations
+     Lake_Link_Type_arr = Lake_Link_Type_arr[Lake_Link_Type_arr[LakeAssociation]!= 0]  # Now remove all lake associations with lake ID = 0 (added 2/14/2018)
+ 
+     # Clean up and return
+@@ -4331,6 +4331,15 @@ def Waterbody_SpatialJoin(in_RL, in_Lakes, link_ID_field, lake_ID_field, quiet=T
+         lakes_srs.SetAxisMappingStrategy(osgeo.osr.OAMS_TRADITIONAL_GIS_ORDER)
+         link_srs.SetAxisMappingStrategy(osgeo.osr.OAMS_TRADITIONAL_GIS_ORDER)
+ 
++    # LOCAL PATCH (Guayas, 2026-11-27): GDAL reads RouteLink.nc point geometry from the x/y variables (model CRS,
++    # meters) but tags it with the geographic SRS of the crs variable, so lakes were transformed to degrees and
++    # never intersected.  If the link coordinates are clearly meters, they are in the lakes' (model) CRS.
++    trans = False                                   # LOCAL PATCH: was only set when the SRSs differ
++    _ext = link_lyr.GetExtent()
++    if max(abs(_ext[0]), abs(_ext[1]), abs(_ext[2]), abs(_ext[3])) > 360.0 and lakes_srs.IsProjected():
++        print('    RouteLink geometry is in model-CRS meters; using the lakes SRS for it (local patch).')
++        link_srs = lakes_srs.Clone()
++
+     # Check if a coordinate transformation (projection) must be performed
+     if not lakes_srs.IsSame(link_srs):
+         print('    Input shapefile projection does not match requested output. Transformatin will be applied to lakes.')

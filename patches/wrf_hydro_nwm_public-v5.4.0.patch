@@ -1,0 +1,60 @@
+diff --git a/src/Routing/Reservoirs/Level_Pool/CMakeLists.txt b/src/Routing/Reservoirs/Level_Pool/CMakeLists.txt
+index b197da7..830a7a0 100644
+--- a/src/Routing/Reservoirs/Level_Pool/CMakeLists.txt
++++ b/src/Routing/Reservoirs/Level_Pool/CMakeLists.txt
+@@ -1,4 +1,5 @@
+ add_library(hydro_routing_reservoirs_levelpool STATIC
++        module_rule_reservoir.F90
+         module_levelpool.F90
+         module_levelpool_state.F90
+         module_levelpool_properties.F90
+diff --git a/src/Routing/Reservoirs/Level_Pool/Makefile b/src/Routing/Reservoirs/Level_Pool/Makefile
+index 807db31..d5ec40d 100644
+--- a/src/Routing/Reservoirs/Level_Pool/Makefile
++++ b/src/Routing/Reservoirs/Level_Pool/Makefile
+@@ -14,10 +14,12 @@ mod:
+ 	#Build each sub module then build the module that depends on all sub modules
+ 	$(COMPILER90) $(F90FLAGS) $(LDFLAGS) $(MODFLAG) -I$(NETCDFINC) module_levelpool_properties.F90
+ 	$(COMPILER90) $(F90FLAGS) $(LDFLAGS) $(MODFLAG) -I$(NETCDFINC) module_levelpool_state.F90
++	$(COMPILER90) $(F90FLAGS) $(LDFLAGS) $(MODFLAG) -I$(NETCDFINC) module_rule_reservoir.F90
+ 	$(COMPILER90) $(F90FLAGS) $(LDFLAGS) $(MODFLAG) -I$(NETCDFINC) module_levelpool.F90
+ 	$(COMPILER90) $(F90FLAGS) $(LDFLAGS) $(MODFLAG) -I$(NETCDFINC) module_levelpool_tests.F90
+ 	ar -r ../../../lib/libHYDRO.a module_levelpool_properties.o
+ 	ar -r ../../../lib/libHYDRO.a module_levelpool_state.o
++	ar -r ../../../lib/libHYDRO.a module_rule_reservoir.o
+ 	ar -r ../../../lib/libHYDRO.a module_levelpool.o
+ 	ar -r ../../../lib/libHYDRO.a module_levelpool_tests.o
+ 
+diff --git a/src/Routing/Reservoirs/Level_Pool/module_levelpool.F90 b/src/Routing/Reservoirs/Level_Pool/module_levelpool.F90
+index 02bce4f..c89d343 100644
+--- a/src/Routing/Reservoirs/Level_Pool/module_levelpool.F90
++++ b/src/Routing/Reservoirs/Level_Pool/module_levelpool.F90
+@@ -23,6 +23,7 @@ module module_levelpool
+                                      reservoir_output
+     use module_hydro_stop, only: HYDRO_stop
+     use iso_fortran_env, only: int64
++    use module_rule_reservoir, only: rule_reservoir_active, rule_reservoir_step   ! LOCAL (Guayas): RRI rule
+ 
+ #ifdef RESERVOIR_D
+     use module_reservoir_utilities, only: create_levelpool_diagnostic_log_file, &
+@@ -171,6 +172,12 @@ contains
+         ! Update state variables
+         this%state%water_elevation = water_elevation
+ 
++        ! LOCAL ADDITION (Guayas, 2026-11-27): Daule-Peripa operated by the WRF-RRI Hydro rule when a rule
++        ! file names this lake (module_rule_reservoir); otherwise the stock level pool physics below.
++        if (rule_reservoir_active(this%properties%lake_number)) then
++          call rule_reservoir_step(this%properties%lake_number, this%input%inflow, this%input%lateral_inflow, &
++                                   routing_period, this%state%water_elevation, this%output%outflow)
++        else
+         call LEVELPOOL_PHYSICS(this%properties%lake_number,                  &
+                                this%properties%lake_opt,                   &
+                                previous_timestep_inflow,                     &
+@@ -189,6 +196,7 @@ contains
+                                this%properties%orifice_coefficient,          &
+                                this%properties%orifice_area                  &
+         )
++        end if
+ 
+         ! Update output variable returned from this subroutine
+         outflow = this%output%outflow
