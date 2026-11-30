@@ -18,8 +18,9 @@
 
 ## Inputs
 
-All paths are on keeling. `/data/elnino-ec/a/snesbitt/` is the project root; Deffi Putri's own project
-(`/data/francina/b/deffip2/...`) is read-only and must never be edited.
+All paths are on keeling. `/data/elnino-ec/a/snesbitt/` is the project root; every raw input these calibrations read lives in the
+`/data/elnino-ec` tree. Deffi Putri's rain files and the GRDC zip were copied there on 2026-11-30 (byte-identical);
+her own project (`/data/francina/b/deffip2/...`) is the original and must never be edited.
 
 | Dataset | Used for (step) | Period used | Where on keeling | How to obtain | License |
 |---|---|---|---|---|---|
@@ -44,8 +45,8 @@ All paths are on keeling. `/data/elnino-ec/a/snesbitt/` is the project root; Def
 
 | Input | Use | Period | Where | License / access |
 |---|---|---|---|---|
-| GRDC daily discharge, La Capilla (3844400) and Vinces (3844450) | calibration targets | 1964/1970 – 2005 | `/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_v3_2002_2003/observations/GRDC_5stations.zip` (Deffi's project, read-only; originally INAMHI data) | GRDC data policy: request from the Global Runoff Data Centre; do not redistribute |
-| IMERG corrected with CHIRPS (Deffi's RRI rain) | rain for 2001–2003 | Oct 2000 – 2003 (her files) | `/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI/rain_IMERGcorrCHIRPS_*.dat` (Deffi's project, read-only) | NASA GPM IMERG (open) and CHIRPS (CC BY 4.0); the corrected product is Deffi's |
+| GRDC daily discharge, La Capilla (3844400) and Vinces (3844450) | calibration targets | 1964/1970 – 2005 | `/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/observations_grdc/GRDC_5stations.zip` (copied 2026-11-30 from Deffi's project, identical bytes; originally INAMHI data) | GRDC data policy: request from the Global Runoff Data Centre; do not redistribute |
+| IMERG corrected with CHIRPS (Deffi's RRI rain) | rain for 2001–2003 | Oct 2000 – 2003 (her files) | `/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI/rain_IMERGcorrCHIRPS_*.dat` (copied 2026-11-30 from Deffi's project, identical bytes) | NASA GPM IMERG (open) and CHIRPS (CC BY 4.0); the corrected product is Deffi's |
 | ERA5-Land hourly | temperature, humidity, wind, pressure, radiation | Oct 2001 – May 2003 | `/data/elnino-ec/a/snesbitt/rri/hindcast/era5l/era5land_YYYYMM.nc` (downloaded from the Copernicus CDS, as in step 02) | Copernicus licence |
 
 No observations are copied into this repository; scripts read them in place.

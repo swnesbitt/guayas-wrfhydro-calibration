@@ -47,7 +47,7 @@ validates 2017 and later with that rule, as her 2017 validation did. Steve's ope
 
 ## Inputs (keeling, read in place)
 
-- Her rain: `/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI/rain_IMERGcorrCHIRPS_*.dat`.
+- Her rain: `/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI/rain_IMERGcorrCHIRPS_*.dat`.
 - GRDC: `.../Ecuador_test/RRI_v3_2002_2003/observations/GRDC_5stations.zip` (private; read in place, never copied).
 - ERA5-Land: `/data/elnino-ec/a/snesbitt/rri/hindcast/era5l/era5land_YYYYMM.nc` (every month from 2000-05 on).
 - From the PARDIG calibration's folder, reused and not edited: the dry domain `domains/base_dry`, `apply_zone5.py`, and
@@ -62,7 +62,7 @@ cd $C6
 sbatch make_forcing6.sh                          # -> wrfhydro/forcing/rri2002_2003 (11,666 hourly LDASIN, ~4 min)
 PYTHONNOUSERSITE=1 $PY -I vinces_area.py         # drainage areas at La Capilla and Vinces
 PYTHONNOUSERSITE=1 $PY -I make_zone_all.py       # zone_all.npz (whole domain)
-I=/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI
+I=/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI
 PYTHONNOUSERSITE=1 $PY -I rain_check.py 2002010101 2002060100 $I/rain_IMERGcorrCHIRPS_20020101_20020531.dat
 # smoke test: defaults, 2002
 PYTHONNOUSERSITE=1 $PY -I -c "import sys,json,os; sys.path.insert(0,'.'); import dds6; e='smoke/default'; os.makedirs(e,exist_ok=True); \

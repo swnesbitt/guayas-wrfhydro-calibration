@@ -9,6 +9,6 @@ Plots only. The observed and simulated numbers stay on keeling and are read in p
 
 Raw observations, also on keeling (private; request access through the PI):
 - CELEC daily reservoir and river data: `/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/RRI_forcing/DAM/daule_peripa_daily_celec.csv`
-- GRDC daily discharge (La Capilla, Vinces): `/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_v3_2002_2003/observations/GRDC_5stations.zip` (Deffi Putri's project, read-only)
+- GRDC daily discharge (La Capilla, Vinces): `/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/observations_grdc/GRDC_5stations.zip` (copied 2026-11-30 from Deffi Putri's project)
 
 File names: `<parameter-set tag>_y<scored year>.png`. See DATA.md for every other input.

@@ -17,7 +17,7 @@ import numpy as np, pandas as pd, netCDF4 as nc
 C6 = "/data/elnino-ec/a/snesbitt/wrfhydro/calib6"
 sys.path.insert(0, "/data/elnino-ec/a/snesbitt/wrfhydro/calib5")
 from score5 import start_state                                     # read-only reuse
-GRDC = "/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_v3_2002_2003/observations/GRDC_5stations.zip"
+GRDC = "/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/observations_grdc/GRDC_5stations.zip"
 STATIONS = {"3844400": 2328, "3844450": 2432}                       # GRDC id -> WRF-Hydro link
 MIN_DAYS = 120
 

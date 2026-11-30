@@ -9,7 +9,7 @@ from shapely.ops import unary_union
 from shapely.prepared import prep
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rri_forcing as RF
-E = "/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test"
+E = "/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test"
 F = "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/rri2002_2003"
 t0, t1 = pd.Timestamp(sys.argv[1][:8] + "T" + sys.argv[1][8:]), pd.Timestamp(sys.argv[2][:8] + "T" + sys.argv[2][8:])
 poly = unary_union([shape(s.__geo_interface__) for s in shapefile.Reader(f"{E}/guayas_basin.shp").shapes()])

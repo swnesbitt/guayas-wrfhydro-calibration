@@ -2,7 +2,7 @@
 Fulldom_hires (250 m).  Area = number of cells draining through the reach's channel cells x cell area."""
 import numpy as np, netCDF4 as nc, zipfile, re, sys
 D = "/data/elnino-ec/a/snesbitt/wrfhydro/calib5/domains/base_dry"
-Z = "/data/francina/b/deffip2/RRI_CUI/Project/Ecuador_test/RRI_v3_2002_2003/observations/GRDC_5stations.zip"
+Z = "/data/elnino-ec/a/snesbitt/rri/code/RRI_CUI/Project/Ecuador_test/observations_grdc/GRDC_5stations.zip"
 f = nc.Dataset(f"{D}/Fulldom_hires.nc")
 fd = np.asarray(f["FLOWDIRECTION"][:]).astype(int); lk = np.asarray(f["LINKID"][:]) if "LINKID" in f.variables else None
 x = np.asarray(f["x"][:]); y = np.asarray(f["y"][:]); dx = abs(x[1] - x[0]); ca = dx * abs(y[1] - y[0]) / 1e6
