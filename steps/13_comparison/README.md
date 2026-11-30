@@ -20,8 +20,18 @@ The script is `compare.py`, written with the RRI calibration and kept in its liv
 `results/compare_options.csv` (scores only) and a KGE figure by season and target for the RRI calibration, the PARDIG
 calibration, WRF-RRI Hydro and round 5.
 
-**New code needed:** a scorer that reads `frxst_pts_out.txt` (La Capilla, link 1520) for an arbitrary window, which the stage-2
-scorer can share.
+**Script status (2026-11-30):** `compare.py` is written and tested on the RRI calibration's smoke run (copy in
+[step 12](../12_rri_calibration/)); not run yet. It reads `frxst_pts_out.txt` (La Capilla = Route_Link row 1520, link 2328;
+Vinces = row 1586, link 2432) and LAKEOUT through `run_val6.sh` / `extract_series.py`, and scores items 1–3 for the two best
+sets, with WRF-RRI Hydro's numbers alongside (0.655 and 0.549 for 2017; her 2002–2003 KGEs). Daily means are UTC days by
+default, as WRF-RRI Hydro's; `--local` gives UTC−5 days. Item 4 (round 5) is not in it yet: round 5's domain would first
+need the same dry wrfinput.
+
+```bash
+cd /data/elnino-ec/a/snesbitt/wrfhydro/calib6
+PYTHONNOUSERSITE=1 /data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I compare.py submit   # 16 runs, gated, <= 6 jobs
+PYTHONNOUSERSITE=1 /data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I compare.py table    # -> compare/table.csv
+```
 
 ## Outputs to add here when done
 

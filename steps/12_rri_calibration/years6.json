@@ -1,0 +1,6 @@
+{
+ "2002": {"start": "2001100100", "end": "2002060100", "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/rri2002_2003",
+          "score": ["2002-01-01", "2002-05-31"], "role": "calib"},
+ "2003": {"start": "2002100100", "end": "2003060100", "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/rri2002_2003",
+          "score": ["2003-01-01", "2003-05-31"], "role": "calib"}
+}

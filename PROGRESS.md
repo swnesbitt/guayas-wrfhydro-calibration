@@ -2,7 +2,7 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 02:30Z)
+## Current status (2026-11-30 03:05Z)
 
 Two WRF-Hydro calibrations are running side by side and will be compared with each other and with WRF-RRI Hydro.
 
@@ -14,7 +14,7 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
 - Expected: about 40 min per round, so stage 1 finishes in about 7–9 h (around 10:00Z) if the nodes stay free.
 - Next: stage 2, the lower zone (dam → La Capilla) against CELEC La Capilla, on the same seasons.
 
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): SMOKE TEST RUNNING.**
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): DDS RUNNING.**
 - What WRF-RRI Hydro did (found in her `RRI_v3_2002_2003` project):
   - two cold-start seasons, 1 Oct 2001 → scored 1 Jan – 31 May 2002, and 1 Oct 2002 → scored 1 Jan – 31 May 2003;
   - targets GRDC daily flow at La Capilla and Vinces;
@@ -28,8 +28,11 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
   - a Vinces output point matched by drainage area (4,403 km² vs GRDC's 4,400 km²);
   - her reservoir treatment, through the same rule module (constant release, `res_f0` free, 0.3–1.0);
   - her objective, with the same 10 parameter multipliers as the PARDIG calibration over the whole domain, plus `res_f0`.
-- Now: the 2002 smoke test with default parameters is running (started about 02:17Z, about 35 min).
-- Next: if the smoke test checks out, the calibration starts (about 10 rounds × 3 candidates × 2 seasons, at most 6 jobs).
+- Smoke test (2002, defaults) passed: dry start and reservoir start took effect; KGE 0.434 at La Capilla and 0.209 at
+  Vinces (her `w4_c09`: 0.756 and 0.798). The default model is too flashy at both gauges.
+- Now: DDS started 02:55Z (`dds_launch6.sh 10 3`): iteration 0 (defaults and the round-2 best), then 10 rounds ×
+  3 candidates × 2 seasons, at most 6 jobs at once. Expected: about 8 h (around 11:00Z) if the nodes stay free.
+- Details: [step 12](steps/12_rri_calibration/README.md).
 
 **Then: the comparison (step 13).**
 - Both calibrated parameter sets, and WRF-RRI Hydro, scored on 2017 at La Capilla, on both of her windows. WRF-RRI Hydro
@@ -39,6 +42,30 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
 - For 2017 onward both sets run with the operational reservoir rule (flood_v3 + Baba), as WRF-RRI Hydro's 2017 validation did.
 
 **Operations:** unchanged; WRF-Hydro forecasts still use round 5, and the tablero uses WRF-RRI Hydro.
+
+## 2026-11-30 03:05Z: RRI calibration built, smoke test passed, DDS started
+
+- **What:** the RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was) was built from her `RRI_v3_2002_2003`
+  project. Forcing job 1243784, smoke-test job 1243790, DDS driver started 02:55Z. Steve: *"do 1 and 2 and compare"*.
+- **Her setup, matched:** two cold starts (1 Oct 2001 and 1 Oct 2002, 00Z), scored 1 Jan – 31 May 2002 and 2003; GRDC
+  La Capilla and Vinces; UTC daily means; ≥ 120 valid days; KGE 2009; objective 1 − (0.7 min + 0.3 mean) of the four KGEs;
+  her four IMERG-corrected-CHIRPS rain files hour by hour; her Hanasaki reservoir (constant release from `res_f0`, no Baba,
+  no evaporation) through the existing rule module, no rebuild. Free: the 10 multipliers over the whole domain plus `res_f0`.
+- **Smoke test** (2002, defaults, `res_f0` 0.3098):
+
+  | Target | Period | KGE | r | α | β |
+  |---|---|---|---|---|---|
+  | La Capilla (GRDC) | 1 Jan – 31 May 2002 | 0.434 | 0.624 | 1.286 | 0.688 |
+  | Vinces (GRDC) | 1 Jan – 31 May 2002 | 0.209 | 0.724 | 1.738 | 0.936 |
+
+  - Start state: soil moisture 0.0946 in all layers (the dried wrfinput); reservoir storage 1,558,684,240 m³ above the 5 %
+    floor (= `res_f0` · 6 × 10⁹ m³ in her terms); release 64.14 m³/s.
+  - Rain over her basin polygon: 1,747.6 mm (model) vs 1,746.9 mm (her file), Jan–May 2002.
+  - The reservoir fills on 27 May 2002 and spills for 107 h (hers peaked at 96 %): the default model sends a little more
+    water to the dam (264 vs 250 m³/s, Oct–May).
+- **Runtime / resources:** one season = 2,030 s model time, 34.5 min per job (20 ranks, 48 GB, h20); 64 season jobs.
+- **Next:** wait for the DDS (about 8 h); then run `compare.py submit` once both calibrations have finished (step 13).
+- **Files:** live folder `wrfhydro/calib6/` (README.md there); scripts copied to `steps/12_rri_calibration/` and added to `sync.sh`.
 
 ## 2026-11-30 ~02:30Z: two calibrations, compared (RRI and PARDIG)
 

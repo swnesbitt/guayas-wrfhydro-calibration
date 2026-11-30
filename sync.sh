@@ -76,6 +76,20 @@ MAP=(
   "results/fig_pardig_justification.png       $W/calib2/fig_pardig_justification.png"
   "results/pardig_factor.npz                  $W/calib5/pardig_factor.npz"
   "results/pardig_factor.json                 $W/calib5/pardig_factor.json"
+  "steps/12_rri_calibration/rri_forcing.py         $W/calib6/rri_forcing.py"
+  "steps/12_rri_calibration/make_forcing6.sh       $W/calib6/make_forcing6.sh"
+  "steps/12_rri_calibration/rain_check.py          $W/calib6/rain_check.py"
+  "steps/12_rri_calibration/vinces_area.py         $W/calib6/vinces_area.py"
+  "steps/12_rri_calibration/make_zone_all.py       $W/calib6/make_zone_all.py"
+  "steps/12_rri_calibration/years6.json            $W/calib6/years6.json"
+  "steps/12_rri_calibration/make_run6.py           $W/calib6/make_run6.py"
+  "steps/12_rri_calibration/run_season6.sh         $W/calib6/run_season6.sh"
+  "steps/12_rri_calibration/score6.py              $W/calib6/score6.py"
+  "steps/12_rri_calibration/dds6.py                $W/calib6/dds6.py"
+  "steps/12_rri_calibration/dds_launch6.sh         $W/calib6/dds_launch6.sh"
+  "steps/12_rri_calibration/compare.py             $W/calib6/compare.py"
+  "steps/12_rri_calibration/run_val6.sh            $W/calib6/run_val6.sh"
+  "steps/12_rri_calibration/extract_series.py      $W/calib6/extract_series.py"
 )
 # New calib5 scripts that appear later (stage 2, validation) are NOT picked up automatically: add a MAP line on purpose.
 
