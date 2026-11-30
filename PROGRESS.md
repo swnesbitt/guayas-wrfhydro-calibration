@@ -2,15 +2,43 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 02:35Z)
+## Current status (2026-11-30 02:30Z)
 
-- **PARDIG calibration, stage 1 (upper Daule, natural inflow), seasons 2019/2021/2023/2025: RUNNING.**
-  Launched 02:31Z as `dds_launch5.sh 10 3` (10 rounds × 3 candidates × 4 seasons, at most 12 jobs). Iteration 0 is the
-  defaults and the round-2 best. Expected: about 7–9 h.
-- **RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was: Jan–May 2002 and 2003, GRDC La Capilla and Vinces, Deffi's rain): BEING BUILT.**
-  Forcing for Oct 2001 – May 2003, the Vinces output point and a 2002 smoke test come first; then DDS (at most 6 jobs).
-- **Stage 2** (PARDIG calibration, lower zone, La Capilla) and the **comparison** (step 13): not started.
-- **Operations:** still on the parameters now in operations (round 5).
+Two WRF-Hydro calibrations are running side by side and will be compared with each other and with WRF-RRI Hydro.
+
+**PARDIG calibration: stage 1 RUNNING.**
+- What: the upper Daule (catchment above the Daule-Peripa dam) is calibrated against CELEC natural inflow. The four
+  seasons are January–May 2019, 2021, 2023 and 2025, on gauge-corrected regional PARDIG.
+- Started at about 02:08Z with `dds_launch5.sh 10 3`: 10 rounds × 3 candidates × 4 seasons, at most 12 jobs at once.
+- Now: iteration 0 (default parameters and the round-2 best) has 8 season jobs running; no rows in `dds_log.csv` yet.
+- Expected: about 40 min per round, so stage 1 finishes in about 7–9 h (around 10:00Z) if the nodes stay free.
+- Next: stage 2, the lower zone (dam → La Capilla) against CELEC La Capilla, on the same seasons.
+
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): SMOKE TEST RUNNING.**
+- What WRF-RRI Hydro did (found in her `RRI_v3_2002_2003` project):
+  - two cold-start seasons, 1 Oct 2001 → scored 1 Jan – 31 May 2002, and 1 Oct 2002 → scored 1 Jan – 31 May 2003;
+  - targets GRDC daily flow at La Capilla and Vinces;
+  - objective 0.7 × min(KGE) + 0.3 × mean(KGE) over the four station-years;
+  - rain: IMERG Final, scaled monthly to CHIRPS v3, at 0.1°;
+  - reservoir: a constant release set by a calibrated starting fraction `res_f0` (0.31 in her set, 64 m³/s every day), with
+    no Baba transfer. The flood_v3 rule and Baba transfer came later, with her 2017 case and operations.
+- Built so far, matched to that setup:
+  - forcing Oct 2001 – May 2003 from her rain files, regridded with no scaling; basin rain totals agree with her files
+    to within 0.1 % (98.0 vs 98.1 mm Oct–Dec 2001; 1,747.6 vs 1,746.9 mm Jan–May 2002; 1,124.6 vs 1,124.2 mm Jan–May 2003);
+  - a Vinces output point matched by drainage area (4,403 km² vs GRDC's 4,400 km²);
+  - her reservoir treatment, through the same rule module (constant release, `res_f0` free, 0.3–1.0);
+  - her objective, with the same 10 parameter multipliers as the PARDIG calibration over the whole domain, plus `res_f0`.
+- Now: the 2002 smoke test with default parameters is running (started about 02:17Z, about 35 min).
+- Next: if the smoke test checks out, the calibration starts (about 10 rounds × 3 candidates × 2 seasons, at most 6 jobs).
+
+**Then: the comparison (step 13).**
+- Both calibrated parameter sets, and WRF-RRI Hydro, scored on 2017 at La Capilla, on both of her windows. WRF-RRI Hydro
+  scored 0.549 from 1 Jan to 31 May 2017 and 0.655 from 30 Nov 2016 to 30 May 2017.
+- Then on 2002–2003 at GRDC La Capilla and Vinces, on 2018–2024, and on the 2026 test, alongside the parameters now in
+  operations (round 5).
+- For 2017 onward both sets run with the operational reservoir rule (flood_v3 + Baba), as WRF-RRI Hydro's 2017 validation did.
+
+**Operations:** unchanged; WRF-Hydro forecasts still use round 5, and the tablero uses WRF-RRI Hydro.
 
 ## 2026-11-30 ~02:30Z: two calibrations, compared (RRI and PARDIG)
 
