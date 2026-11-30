@@ -41,7 +41,7 @@ validates 2017 and later with that rule, as her 2017 validation did. Steve's ope
 | Daily means, missing days, KGE | As hers: UTC days of hour-ending values, ≥ 120 valid days (all four station-years have 151 of 151), KGE 2009. |
 | Objective | 1 − (0.7 · min KGE + 0.3 · mean KGE), minimized; the mean KGE is logged as well. A failed season scores 9. |
 | Reservoir | Her Hanasaki rule through the existing rule module, **no rebuild**: r0 = r_min = r_max = release, b_rel = 0, no level-spill term, capacity 0.95 C, start storage S0 − 0.05 C (the module's floor at zero is her 5 % floor), Baba 0, evaporation 0. |
-| Free parameters | The 10 multipliers of the PARDIG calibration over the **whole domain** (refkdt, slope, bexp, smcmax, dksat, ovrough, retdep, mann, zmax, coeff; same ranges), plus her **res_f0** (0.3–1.0). |
+| Free parameters | The 10 multipliers of the PARDIG calibration over the **whole domain** (refkdt, slope, bexp, smcmax, dksat, ovrough, retdep, mann, zmax, coeff; same ranges), **not** res_f0: her reservoir fraction is **fixed at her calibrated value, res_f0 = 0.3098** (a constant release of 64.14 m³/s), so both calibrations tune the same 10 parameters (Steve, 2026-11-30). |
 | Iteration 0 | Defaults (all multipliers 1) and the round-2 best set as whole-domain multipliers; both with res_f0 = 0.3098 (`w4_c09`). |
 | DDS | 10 iterations × 3 candidates × 2 seasons = 6 season jobs per round, 64 season jobs in all. Same RNG seed and perturbation as the PARDIG DDS. |
 
@@ -130,8 +130,8 @@ Scripts in this folder: `rri_forcing.py`, `make_forcing6.sh`, `rain_check.py`, `
 
 ## Differences from her calibration that cannot be removed
 
-- **The model itself:** WRF-Hydro's parameters are not RRI's. Her 18 parameters (two zones) become 10 whole-domain multipliers
-  plus res_f0. Her channel width / discharge multipliers have no WRF-Hydro counterpart; Manning's n multiplier stands in.
+- **The model itself:** WRF-Hydro's parameters are not RRI's. Her 18 parameters (two zones) become 10 whole-domain multipliers;
+  her res_f0 is held at her calibrated 0.3098 rather than re-calibrated. Her channel width / discharge multipliers have no WRF-Hydro counterpart; Manning's n multiplier stands in.
 - **Reservoir inflow:** hers comes from a separate RRI run above the dam on a cut DEM. Here the dam's catchment is part of the
   same model, so the same parameters set the inflow.
 - **ET:** hers is ERA5-Land ET0; here Noah-MP computes ET from ERA5-Land met.

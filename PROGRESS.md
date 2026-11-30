@@ -26,8 +26,9 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
   - forcing Oct 2001 – May 2003 from her rain files, regridded with no scaling; basin rain totals agree with her files
     to within 0.1 % (98.0 vs 98.1 mm Oct–Dec 2001; 1,747.6 vs 1,746.9 mm Jan–May 2002; 1,124.6 vs 1,124.2 mm Jan–May 2003);
   - a Vinces output point matched by drainage area (4,403 km² vs GRDC's 4,400 km²);
-  - her reservoir treatment, through the same rule module (constant release, `res_f0` free, 0.3–1.0);
-  - her objective, with the same 10 parameter multipliers as the PARDIG calibration over the whole domain, plus `res_f0`.
+  - her reservoir treatment, through the same rule module: a constant release with `res_f0` **fixed at her calibrated 0.3098**
+    (64.14 m³/s), not re-calibrated;
+  - her objective, with the same 10 parameter multipliers as the PARDIG calibration over the whole domain.
 - Smoke test (2002, defaults) passed: dry start and reservoir start took effect; KGE 0.434 at La Capilla and 0.209 at
   Vinces (her `w4_c09`: 0.756 and 0.798). The default model is too flashy at both gauges.
 - Now: DDS started 02:55Z (`dds_launch6.sh 10 3`): iteration 0 (defaults and the round-2 best), then 10 rounds ×
@@ -50,7 +51,8 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
 - **Her setup, matched:** two cold starts (1 Oct 2001 and 1 Oct 2002, 00Z), scored 1 Jan – 31 May 2002 and 2003; GRDC
   La Capilla and Vinces; UTC daily means; ≥ 120 valid days; KGE 2009; objective 1 − (0.7 min + 0.3 mean) of the four KGEs;
   her four IMERG-corrected-CHIRPS rain files hour by hour; her Hanasaki reservoir (constant release from `res_f0`, no Baba,
-  no evaporation) through the existing rule module, no rebuild. Free: the 10 multipliers over the whole domain plus `res_f0`.
+  no evaporation) through the existing rule module, no rebuild. Free: the 10 multipliers over the whole domain; `res_f0` is
+  fixed at her calibrated 0.3098.
 - **Smoke test** (2002, defaults, `res_f0` 0.3098):
 
   | Target | Period | KGE | r | α | β |
@@ -66,6 +68,14 @@ Two WRF-Hydro calibrations are running side by side and will be compared with ea
 - **Runtime / resources:** one season = 2,030 s model time, 34.5 min per job (20 ranks, 48 GB, h20); 64 season jobs.
 - **Next:** wait for the DDS (about 8 h); then run `compare.py submit` once both calibrations have finished (step 13).
 - **Files:** live folder `wrfhydro/calib6/` (README.md there); scripts copied to `steps/12_rri_calibration/` and added to `sync.sh`.
+
+## 2026-11-30 ~03:15Z: RRI calibration reservoir fraction fixed
+
+- Steve: `res_f0` is **fixed at 0.31** (her `w4_c09` value, 0.3098; a constant release of 64.14 m³/s), not calibrated, so
+  the RRI calibration and the PARDIG calibration tune the same 10 multipliers.
+- The DDS had not finished any run (iteration 0 was still queued), so it was stopped and restarted from the beginning with
+  `res_f0` removed from the free parameters (`dds6.py`; `./dds_launch6.sh 10 3`). Iteration 0 already used 0.3098, so no
+  result changes.
 
 ## 2026-11-30 ~02:30Z: two calibrations, compared (RRI and PARDIG)
 
