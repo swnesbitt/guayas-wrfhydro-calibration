@@ -117,9 +117,10 @@ for f in patches/wrf_hydro_nwm_public-v5.4.0.patch patches/wrf_hydro_gis_preproc
 done
 [ $DRY = 1 ] && exit 0
 
-# results: scores (no obs) and figures
+# results: scores and figures, including obs-vs-sim hydrograph plots (the data themselves stay on keeling)
 export PYTHONNOUSERSITE=1; PY=/data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python
 $PY -I tools/collect_scores.py
+$PY -I tools/plot_series.py
 $PY -I tools/make_figures.py
 
 # guards

@@ -27,7 +27,7 @@ Both rest on the same groundwork:
 | [DATA.md](DATA.md) | every input: source, period, how to get it, license. Private-data rules |
 | [steps/](steps/) | 13 numbered steps, each a folder with a README (purpose, inputs, commands, Slurm resources, runtime, outputs, checks) and its scripts |
 | [patches/](patches/) | the WRF-Hydro and GIS preprocessor patches and the new rule-reservoir module |
-| [results/](results/) | scores (no observed series), the PARDIG factor and figures |
+| [results/](results/) | scores, observed vs simulated hydrograph plots (`results/hydrographs/`), the PARDIG factor and figures |
 | [paths.md](paths.md) | every hard-coded keeling path and what to change it to |
 | [UPDATE.md](UPDATE.md), [sync.sh](sync.sh) | how to refresh this repository from the live tree |
 | [envs/](envs/) | conda environment exports |
@@ -133,4 +133,4 @@ and netCDF4.
 - **WRF-RRI Hydro reference model and configuration:** Deffi Putri. Her code is not copied here; only her settings are described.
 - **Data partners:** Prefectura del Guayas, CELEC EP and INAMHI.
 
-This repository is private. Several inputs are private (DATA.md).
+Observation data stay on keeling; the repository holds only plots of them (DATA.md).

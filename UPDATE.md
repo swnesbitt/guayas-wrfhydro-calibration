@@ -28,7 +28,7 @@ While a DDS runs, do not touch its `logs/dds.pid`, its jobs or its `evals/`.
 
 ```bash
 git grep -nIE "(password|passwd|secret|token|api[_-]?key|elnino2026|AKIA|sk-[A-Za-z0-9]|gho_|ghp_|xox[bp]-|hooks\.slack\.com|BEGIN [A-Z ]*PRIVATE KEY)"
-git status --short       # no CSV/parquet of observations, no daily.csv, no gauge tables
+git status --short       # plots only (results/hydrographs/*.png); no observed numbers, no daily.csv, no CSV/parquet of gauges or flows
 find . -path ./.git -prune -o -type f -size +5M -print
 du -sh --exclude=.git .  # keep the repo under 100 MB
 ```
@@ -70,7 +70,7 @@ message with the attribution lines the PI asks for, then `git push origin main`.
 | What | Live path |
 |---|---|
 | DDS log, best set | `calib5/dds_log.csv`, `calib5/best_params.json`, `calib5/logs/dds.log` |
-| Per-season scores | `calib5/evals/<tag>/y<Y>/score.json` (never copy `daily.csv`) |
+| Per-season scores | `calib5/evals/<tag>/y<Y>/score.json` (`daily.csv` stays on keeling; `tools/plot_series.py` turns it into PNGs) |
 | Design changes | the end of `calib5/DESIGN.md` and `calib5/README.md` |
 | Seasons and roles | `calib5/years5.json` |
 | Archived five-season attempt | `calib5/archive_5season_20261130/` |

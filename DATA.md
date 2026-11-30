@@ -9,12 +9,11 @@
 
   They were shared with the project through the **Prefectura del Guayas**. To obtain them, ask the PI (Steve Nesbitt),
   who will route the request through the Prefectura. Do not redistribute them.
-- **This repository holds none of them, and must never hold any.** That rules out:
-  - observed series, `daily.csv` files from `evals/`, CSV/parquet/xlsx of gauges or flows;
-  - station tables with coordinates or totals, such as `station_ratios.csv` and `gauge_qc_report.json`;
-  - plots of observed hydrographs.
-- **What is allowed:** scores and aggregate statistics (KGE, r, bias ratios, group-median gauge/PARDIG ratios) and derived
-  smooth fields such as `results/pardig_factor.npz`.
+- **Observation data stay on keeling** (Steve Nesbitt, 2026-11-30: *"it's ok to include plots of observations, just keep
+  the data on keeling"*). The repository holds **plots** of observed vs simulated flows (`results/hydrographs/`) and
+  scores, but never the observed numbers: no observed series, CSV/parquet/xlsx of gauges or flows, `daily.csv` files,
+  station tables (`station_ratios.csv`, `gauge_qc_report.json`), the CELEC daily CSV or the GRDC zip.
+  `tools/plot_series.py` reads each season's `daily.csv` in place on keeling and writes only PNG files.
 - `sync.sh` refuses to stage the usual private file types. Check `git status` before every commit anyway.
 
 ## Inputs
