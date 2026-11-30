@@ -1,7 +1,7 @@
-# Step 13: Option 1 (calib6): WRF-RRI Hydro's own calibration (BEING BUILT)
+# Step 12 (option 1, calib6): WRF-RRI Hydro's own calibration (BEING BUILT)
 
 **Purpose:** calibrate WRF-Hydro exactly as WRF-RRI Hydro was calibrated, so the two calibrations (this one and option 2,
-steps 08–11) can be compared on the same validation seasons (step 12).
+steps 08–11) can be compared on the same validation seasons (step 13).
 
 ## What WRF-RRI Hydro did (Deffi Putri's project, read-only on keeling)
 - Parameter set `w4_c09`: wave calibration (Latin hypercube + Bayesian) on **January–May 2002 and January–May 2003**.

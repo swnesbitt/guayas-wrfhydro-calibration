@@ -1,7 +1,8 @@
-# WRF-Hydro calibration for the Guayas basin (Ecuador): calib5
+# WRF-Hydro calibration for the Guayas basin (Ecuador): calib5 and calib6
 
-This repository documents one calibration round, **calib5**, of an offline WRF-Hydro v5.4.0 model of the Guayas
-basin and the rest of Guayas province. It lays the round out step by step so that a graduate student can reproduce it.
+This repository documents the current calibration round of an offline WRF-Hydro v5.4.0 model of the Guayas
+basin and the rest of Guayas province. It lays the round out step by step so that a graduate student can reproduce it. The round has two calibrations
+(option 1, calib6, and option 2, calib5; see *Two calibrations* below).
 calib5 does two things:
 
 1. **Fixes the rain first.** PARDIG-NRT satellite rain is corrected with a regional, gauge-based factor (step 01).
@@ -37,7 +38,23 @@ beside WRF-RRI Hydro. Four earlier rounds taught three lessons:
 calib5 restarts from the uncalibrated domain with those lessons built in. Operations keep the round-5 parameters until
 calib5 is validated.
 
-## Quick start: the steps in order
+## Two calibrations
+
+Two WRF-Hydro calibrations are run on the same model, domain, reservoir rule and cold start, and compared with each
+other and with WRF-RRI Hydro (Steve Nesbitt, 2026-11-30: *"do 1 and 2 and compare"*).
+
+| | **Option 1 (calib6): as WRF-RRI Hydro** | **Option 2 (calib5): PARDIG seasons** |
+|---|---|---|
+| Calibration seasons | Jan–May 2002 and 2003 | Jan–May 2019, 2021, 2023, 2025 |
+| Rain | Deffi's IMERG corrected with CHIRPS | gauge-corrected regional PARDIG (steps 01–02) |
+| Targets | GRDC La Capilla and Vinces | CELEC natural inflow (stage 1, upper zone), then La Capilla (stage 2, lower zone) |
+| Parameters | 10 multipliers, whole domain | 10 multipliers per zone, upper then lower |
+| Validation | 2017 (WRF-RRI Hydro's validation case) | 2017, plus 2018, 2020, 2022, 2024; test 2026 |
+| Status | being built | running |
+
+## Steps
+
+**Shared setup (both options)**
 
 | Step | Folder | What it produces | Time |
 |---|---|---|---|
@@ -47,13 +64,28 @@ calib5 is validated.
 | 04 | [`04_domain`](steps/04_domain/) | `domain/DOMAIN`: 3 km land grid, 250 m routing, Route_Link, Daule-Peripa lake, spatial soils | an afternoon, login node |
 | 05 | [`05_reservoir_rule`](steps/05_reservoir_rule/) | the flood_v3 + Baba rule, with its regression check against RRI | seconds |
 | 06 | [`06_cold_start`](steps/06_cold_start/) | `domains/base_dry`: soils at the wilting point; reservoir at S0_clim 1.83 × 10⁹ m³; empty inflow window | seconds |
-| 07 | [`07_zones`](steps/07_zones/) | upper-Daule zone (4,188 km²) and the stage-2 lower zone | minutes |
-| 08 | [`08_seasons_and_scoring`](steps/08_seasons_and_scoring/) | `years5.json` (option 2: calibrate 2019/21/23/25; validate 2017 + 2018/20/22/24; test 2026), `score5.py`, `run_season5.sh` | n/a |
-| 09 | [`09_smoke_test`](steps/09_smoke_test/) | 2017 season, defaults: KGE 0.566, objective 0.504 | 36 min |
-| 10 | [`10_calibration_stage1_upper`](steps/10_calibration_stage1_upper/) | DDS over 10 multipliers in the upper zone, 4 seasons, natural inflow; 10 rounds × 3 candidates | ~7–9 h (122 jobs) |
-| 11 | [`11_calibration_stage2_lower`](steps/11_calibration_stage2_lower/) | DDS in the lower zone on La Capilla, same 4 seasons (**planned**) | ~8–9 h |
-| 12 | [`12_validation_and_test`](steps/12_validation_and_test/) | 2017 (RRI's validation season), 2002–2003, 2018–2024, 2026: option 1 vs option 2 vs WRF-RRI Hydro (**planned**) | ~1–2 h |
-| 13 | [`13_option1_rri_calibration`](steps/13_option1_rri_calibration/) | option 1 (calib6): WRF-RRI Hydro's own calibration, Jan–May 2002 and 2003, GRDC La Capilla + Vinces, Deffi's rain (**being built**) | ~6–8 h |
+| 07 | [`07_zones`](steps/07_zones/) | upper-Daule zone (4,188 km²) and the lower zone (dam → La Capilla) | minutes |
+
+**Option 2 (calib5): PARDIG seasons**
+
+| Step | Folder | What it produces | Time |
+|---|---|---|---|
+| 08 | [`08_option2_seasons_and_scoring`](steps/08_option2_seasons_and_scoring/) | `years5.json` (calibrate 2019/21/23/25; validate 2017 + 2018/20/22/24; test 2026), `score5.py`, `run_season5.sh` | n/a |
+| 09 | [`09_option2_smoke_test`](steps/09_option2_smoke_test/) | 2017 season, defaults: KGE 0.566, objective 0.504 | 36 min |
+| 10 | [`10_option2_stage1_upper`](steps/10_option2_stage1_upper/) | DDS in the upper zone on natural inflow; 10 rounds × 3 candidates × 4 seasons (**running**) | ~7–9 h |
+| 11 | [`11_option2_stage2_lower`](steps/11_option2_stage2_lower/) | DDS in the lower zone on La Capilla, same seasons (**planned**) | ~7–9 h |
+
+**Option 1 (calib6): as WRF-RRI Hydro**
+
+| Step | Folder | What it produces | Time |
+|---|---|---|---|
+| 12 | [`12_option1_rri_calibration`](steps/12_option1_rri_calibration/) | forcing Oct 2001 – May 2003 with Deffi's rain, Vinces output point, smoke test, DDS on GRDC La Capilla + Vinces (**being built**) | ~6–8 h |
+
+**Comparison**
+
+| Step | Folder | What it produces | Time |
+|---|---|---|---|
+| 13 | [`13_comparison`](steps/13_comparison/) | option 1 vs option 2 vs WRF-RRI Hydro vs round 5 on 2017, 2002–2003, 2018–2024 and 2026 (**planned**) | ~1–2 h |
 
 **From a clean machine:**
 1. Create the conda envs (`envs/`).
@@ -61,7 +93,7 @@ calib5 is validated.
 3. Download PARDIG, ERA5-Land and GLO-30 (step 01, step 02 and DATA.md).
 4. Build WRF-Hydro with the patches (step 03).
 5. Build the domain (step 04).
-6. Run steps 01 → 10 in order. Each step's README says what to check before moving on.
+6. Run the shared steps 01 → 07, then each option's steps, then step 13. Each step's README says what to check before moving on.
 
 The scripts keep the keeling paths they ran with. Edit them using [paths.md](paths.md).
 

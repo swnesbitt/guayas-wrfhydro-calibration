@@ -1,4 +1,4 @@
-# Step 09: Smoke test (2017 season, default parameters)
+# Step 09 (option 2): Smoke test (2017 season, default parameters)
 
 **Purpose:** before spending about 100 season jobs on DDS, run a single season end to end with default parameters. The run
 proves four things:

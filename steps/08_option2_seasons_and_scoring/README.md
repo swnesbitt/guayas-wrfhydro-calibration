@@ -1,4 +1,4 @@
-# Step 08: Seasons and scoring
+# Step 08 (option 2): Seasons and scoring
 
 **Purpose:** this step fixes which wet seasons calibrate, validate and test the model, and how each season is scored.
 
@@ -13,7 +13,7 @@
 
 **Why these seasons.** WRF-RRI Hydro was calibrated on January–May 2002 and 2003 (GRDC La Capilla and Vinces) and
 validated on its 2017 case. PARDIG does not cover 2002–2003, so option 2 calibrates on other PARDIG wet seasons and keeps
-2017 out of sample, so both models are compared on the same validation season. Option 1 (step 13) reproduces the
+2017 out of sample, so both models are compared on the same validation season. Option 1 (step 12) reproduces the
 2002–2003 calibration itself.
 
 **Why cold starts.** Each season is an independent cold start (step 06), so no season carries a state calibrated in another,

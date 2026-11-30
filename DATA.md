@@ -1,4 +1,4 @@
-# Data used by calib5
+# Data used by calib5 (option 2) and calib6 (option 1)
 
 ## Private-data rules (read first)
 
@@ -37,6 +37,16 @@
 
 **Rain products used only by earlier rounds** (CHIRPS v3, PDIR-Now, IMERG Late) are not inputs to calib5.
 `forcing/hind_1517` contains CHIRPS × PDIR-Now rain, but calib5 keeps only its meteorology. Its rain is replaced by PARDIG.
+
+## Additional inputs for option 1 (calib6)
+
+| Input | Use | Period | Where | License / access |
+|---|---|---|---|---|
+| GRDC daily discharge, La Capilla (3844400) and Vinces (3844450) | calibration targets | 1964/1970 – 2005 | Deffi's project on keeling, `observations/GRDC_5stations.zip` (originally INAMHI data) | GRDC data policy: request from the Global Runoff Data Centre; do not redistribute |
+| IMERG corrected with CHIRPS (Deffi's RRI rain) | rain for 2001–2003 | Oct 2000 – 2003 (her files) | `RRI_CUI/Project/Ecuador_test/RRI_forcing/IMERG_RRI/rain_IMERGcorrCHIRPS_*.dat` | NASA GPM IMERG (open) and CHIRPS (CC BY 4.0); the corrected product is Deffi's |
+| ERA5-Land hourly | temperature, humidity, wind, pressure, radiation | Oct 2001 – May 2003 | Copernicus CDS, as in step 02 | Copernicus licence |
+
+No observations are copied into this repository; scripts read them in place.
 
 ## Products made here (and where they live)
 

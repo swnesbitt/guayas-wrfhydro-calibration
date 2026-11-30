@@ -1,10 +1,10 @@
-# Step 10: Calibration stage 1, upper Daule (DDS on natural inflow)
+# Step 10 (option 2): Calibration stage 1, upper Daule (DDS on natural inflow)
 
 **Purpose:** calibrate the 10 parameter multipliers inside the upper zone (step 07) against CELEC natural inflow to
-Daule-Peripa over the **2017 season** (cold start 1 Oct 2016, scored 1 Jan – 31 May 2017). That is the same calibration
-case as WRF-RRI Hydro's (step 08). Outside the zone, every parameter stays at the uncalibrated defaults.
+Daule-Peripa over the **PARDIG seasons 2019, 2021, 2023 and 2025** (cold start 1 Oct, scored 1 Jan – 31 May; step 08).
+2017, WRF-RRI Hydro's validation season, is kept out of sample. Outside the zone, every parameter stays at the uncalibrated defaults.
 
-**Status:** relaunched in this form on 2026-11-30 at about 02:00 UTC. See [PROGRESS.md](../../PROGRESS.md).
+**Status:** relaunched in this form on 2026-11-30 at 02:31 UTC. See [PROGRESS.md](../../PROGRESS.md).
 
 ## Algorithm (`dds5.py`)
 
@@ -18,7 +18,7 @@ The DDS runs as follows:
 - **Evaluation:** each candidate is **four** season jobs (2019, 2021, 2023, 2025), and its objective is the mean of the
   season scores. The driver takes the calibration seasons from `years5.json` (role `calib`).
 - **Rounds:** **10** after iteration 0, so (2 + 10 × 3) × 4 = **128 season jobs**; at most 12 at once (`MAXJOBS = 12`,
-  leaving room for option 1, step 13).
+  leaving room for option 1, step 12).
 - **Launch:** `./dds_launch5.sh 10 3`.
 - **Seed:** the RNG seed is 20261130.
 

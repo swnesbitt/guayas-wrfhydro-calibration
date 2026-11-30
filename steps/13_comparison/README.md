@@ -1,4 +1,4 @@
-# Step 12: Validation, test, and comparison of options 1 and 2 with WRF-RRI Hydro (PLANNED)
+# Step 13: Validation, test, and comparison of options 1 and 2 with WRF-RRI Hydro (PLANNED)
 
 **Purpose:** score the final stage-1 + stage-2 parameters on seasons the DDS never saw, then compare with WRF-RRI Hydro.
 

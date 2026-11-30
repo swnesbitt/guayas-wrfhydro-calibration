@@ -34,6 +34,8 @@ the season WRF-RRI Hydro was checked on.
 
 ## Steps (see `steps/` for commands)
 
+Steps 1–5 are shared by both options; steps 6–9 are option 2 (calib5); step 10 is option 1 (calib6); step 11 compares them.
+
 1. **Regional PARDIG factor (step 01).**
    - Station gauge/PARDIG Jan–May ratios come from the QC'd CELEC and INAMHI gauges: 54 stations with at least 365 valid days.
    - A Gaussian kernel (L = 40 km) smooths log-ratios toward a ×1.18 prior (w0 = 0.1).
@@ -75,14 +77,14 @@ the season WRF-RRI Hydro was checked on.
 9. **Stage 2, lower zone (step 11).**
    - Same algorithm and the same four seasons, with the upper zone fixed at the stage-1 best.
    - Target: **La Capilla** (CELEC `Q_lacapilla`, frxst link 1520).
-10. **Option 1, RRI's calibration (step 13, calib6).**
+10. **Option 1, RRI's calibration (step 12, calib6).**
     - Seasons: cold start 1 Oct 2001 (scored 1 Jan – 31 May 2002) and 1 Oct 2002 (scored 1 Jan – 31 May 2003), same dry start and reservoir.
     - Rain: Deffi's IMERG corrected with CHIRPS, regridded to the WRF-Hydro grid; ERA5-Land for the other variables.
     - Targets: GRDC daily discharge at La Capilla (3844400) and Vinces (3844450); objective the mean of 1 − KGE over the four
       station-years, as in her wave calibration. CELEC data do not exist before 2013, so there is no inflow target.
     - Parameters: the same 10 multipliers over the whole domain (her calibration is not split by zone).
     - DDS about 10 rounds × 3 candidates × 2 seasons, at most 6 jobs at once.
-11. **Validation, test, comparison (step 12).** For the best set of each option:
+11. **Validation, test, comparison (step 13).** For the best set of each option:
     - 2017 La Capilla on both RRI windows and 2017 natural inflow, next to WRF-RRI Hydro (0.549 and 0.655);
     - 2002/2003 at GRDC La Capilla and Vinces, next to WRF-RRI Hydro's calibration scores;
     - Score natural inflow, La Capilla, reservoir level and release on 2018–2025 and on 2026.

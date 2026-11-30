@@ -9,7 +9,7 @@ Newest first. Times are UTC; keeling file times and Slurm print US Central, whic
   defaults and the round-2 best. Expected: about 7–9 h.
 - **Option 1, calib6 (WRF-RRI Hydro's calibration: Jan–May 2002 and 2003, GRDC La Capilla and Vinces, Deffi's rain): BEING BUILT.**
   Forcing for Oct 2001 – May 2003, the Vinces output point and a 2002 smoke test come first; then DDS (at most 6 jobs).
-- **Stage 2** (option 2, lower zone, La Capilla) and the **comparison** (step 12): not started.
+- **Stage 2** (option 2, lower zone, La Capilla) and the **comparison** (step 13): not started.
 - **Operations:** still on the round-5 parameters.
 
 ## 2026-11-30 ~02:30Z: two calibrations, compared (options 1 and 2)

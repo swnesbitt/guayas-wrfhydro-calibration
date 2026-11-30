@@ -1,4 +1,4 @@
-# Step 11: Calibration stage 2, lower Daule (dam → La Capilla) (PLANNED, not yet run)
+# Step 11 (option 2): Calibration stage 2, lower Daule (dam → La Capilla) (PLANNED, not yet run)
 
 **Purpose:** with the upper-zone parameters fixed at the stage-1 best, calibrate the lower zone against La Capilla.
 In WRF-RRI Hydro's setup this is the main model, which receives the dam release as its boundary.
