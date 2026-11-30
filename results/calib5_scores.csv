@@ -1,0 +1,2 @@
+tag,year,role,period,n,r,bias,gamma,kge,nse,peak_ratio,objective
+smoke_default,2017,calib,2017-01-01..2017-05-31,150,0.6945,0.9857,1.3075,0.5663,0.1288,0.7662,0.50384

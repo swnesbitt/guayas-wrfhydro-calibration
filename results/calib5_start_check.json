@@ -1,0 +1,21 @@
+{
+ "tag": "smoke_default",
+ "year": "2017",
+ "first_rule_lakeout": "201610010200",
+ "level_m": 79.478,
+ "storage_from_level_m3": 1830247000.0,
+ "rule_log_initial_storage_m3": 1830838667.0,
+ "first_ldasout": "201610010100",
+ "ldasout_soil_m_land_mean": [
+  0.0946,
+  0.0946,
+  0.0946,
+  0.0946
+ ],
+ "wrfinput_smois_land_mean": [
+  0.0946,
+  0.0946,
+  0.0946,
+  0.0946
+ ]
+}

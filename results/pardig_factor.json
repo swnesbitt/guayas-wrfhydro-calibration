@@ -1,0 +1,10 @@
+{
+ "L_km": 40,
+ "w0": 0.1,
+ "loo": {
+  "BABA": 1.083,
+  "DAULE PERIPA": 0.964,
+  "INAMHI-GYE": 0.996
+ },
+ "method": "Gaussian-kernel smooth of station log(gauge/PARDIG) Jan-May ratios (QC gauge_qc_daily), prior x1.18 far from gauges, times elevation shape band/1.18"
+}

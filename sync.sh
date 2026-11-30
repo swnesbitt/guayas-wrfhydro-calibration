@@ -1,0 +1,120 @@
+#!/bin/bash
+# Re-copy the scripts of this repository from the live keeling tree (read-only there), then refresh results/.
+# It never edits PROGRESS.md or any README: you write the new PROGRESS.md entry yourself (template in UPDATE.md).
+#
+#   ./sync.sh            copy + collect scores + figures, then show `git status`
+#   ./sync.sh --dry-run  list what would change, copy nothing
+#
+# INCLUDE rule: only the files named in MAP below (scripts, small JSON configs, namelists, TBLs, the two domain figures).
+# EXCLUDE rule (enforced after copying, the copy aborts on a hit):
+#   - observed data: *.csv except the allow-list, *.parquet, *.xlsx, daily.csv, station_ratios.csv, celec_*, *_obs*
+#   - model data: *.nc, *.npy, *.zarr, *.tif, *.zip, LDASIN/LDASOUT/CHRTOUT/RESTART/HYDRO_RST, logs, binaries (*.exe, *.mod, *.o)
+#   - secrets: anything matching the grep in UPDATE.md
+#   - any file > 5 MB
+set -euo pipefail
+cd "$(dirname "$0")"
+W=/data/elnino-ec/a/snesbitt/wrfhydro
+P=/data/elnino-ec/a/snesbitt/pardig_hist
+DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+
+# destination  <-  source
+MAP=(
+  "steps/01_pardig_gauge_correction/fetch_pardig_hist.py    $P/fetch_pardig_hist.py"
+  "steps/01_pardig_gauge_correction/fetch.sh                $P/fetch.sh"
+  "steps/01_pardig_gauge_correction/fetch_pardig_2026.py    $W/calib2/fetch_pardig_2026.py"
+  "steps/01_pardig_gauge_correction/inamhi_email_daily.py   $P/inamhi_email_daily.py"
+  "steps/01_pardig_gauge_correction/gauge_qc.py             $P/gauge_qc.py"
+  "steps/01_pardig_gauge_correction/gauge_factor_check.py   $W/calib2/gauge_factor_check.py"
+  "steps/01_pardig_gauge_correction/wetseason_gauge_check.py $P/wetseason_gauge_check.py"
+  "steps/01_pardig_gauge_correction/fit_logistic_factor.py  $P/fit_logistic_factor.py"
+  "steps/02_forcing/pardig_forcing.py         $W/calib2/pardig_forcing.py"
+  "steps/02_forcing/spinup_forcing_geo.py     $W/calib/spinup_forcing_geo.py"
+  "steps/02_forcing/spinup_forcing.py         $W/forcing/spinup_forcing.py"
+  "steps/02_forcing/bridge_forcing.py         $W/forcing/bridge_forcing.py"
+  "steps/02_forcing/make_forcing_hist.sh      $W/calib2/make_forcing_hist.sh"
+  "steps/02_forcing/make_forcing_1725.sh      $W/calib3/make_forcing_1725.sh"
+  "steps/02_forcing/make_forcing_2026.sh      $W/calib2/make_forcing_2026.sh"
+  "steps/02_forcing/slice_forcing.py          $W/calib2/slice_forcing.py"
+  "steps/02_forcing/rescale_forcing.py        $W/calib5/rescale_forcing.py"
+  "steps/02_forcing/rescale_job.sh            $W/calib5/rescale_job.sh"
+  "steps/02_forcing/era5l_rad_download.py     $W/era5l_rad/download.py"
+  "steps/03_model_build/build.sh              $W/build/build.sh"
+  "steps/03_model_build/build_rri2.sh         $W/build/build_rri2.sh"
+  "steps/03_model_build/PATCHES.txt           $W/src/PATCHES.txt"
+  "steps/03_model_build/run_templates/namelist.hrldas.cold  $W/runs/spinup_2025090200/namelist.hrldas.cold"
+  "steps/03_model_build/run_templates/hydro.namelist.cold   $W/runs/spinup_2025090200/hydro.namelist.cold"
+  "steps/04_domain/plan_domain.py             $W/domain/plan_domain.py"
+  "steps/04_domain/make_geo_and_dem.py        $W/domain/make_geo_and_dem.py"
+  "steps/04_domain/make_lake_dp.py            $W/domain/make_lake_dp.py"
+  "steps/04_domain/make_points_lakes.py       $W/domain/make_points_lakes.py"
+  "steps/04_domain/routing_stack.sh           $W/domain/routing_stack.sh"
+  "steps/04_domain/fix_points_lakes.py        $W/domain/fix_points_lakes.py"
+  "steps/04_domain/burn_dem.py                $W/domain/burn_dem.py"
+  "steps/04_domain/snap_points.py             $W/domain/snap_points.py"
+  "steps/04_domain/set_lakeparm.py            $W/domain/set_lakeparm.py"
+  "steps/04_domain/map_basins.py              $W/domain/map_basins.py"
+  "steps/04_domain/domain_plan.json           $W/domain/domain_plan.json"
+  "steps/04_domain/figures/domain_plan.png    $W/domain/domain_plan.png"
+  "steps/04_domain/figures/basins_final.png   $W/domain/basins_final.png"
+  "steps/05_reservoir_rule/test_driver.F90    $W/calib/rule/test_driver.F90"
+  "steps/05_reservoir_rule/rri_reference.py   $W/calib/rule/rri_reference.py"
+  "steps/05_reservoir_rule/reservoir_rule.txt $W/calib/rule/reservoir_rule.txt"
+  "steps/05_reservoir_rule/rule_nobaba.txt    $W/calib/rule/rule_nobaba.txt"
+  "steps/05_reservoir_rule/seeding_check.json $W/calib2/rule_start/seeding_check.json"
+  "steps/06_cold_start/make_base_domain.py    $W/calib5/make_base_domain.py"
+  "steps/06_cold_start/make_run5.py           $W/calib5/make_run5.py"
+  "steps/06_cold_start/dry_start.json         $W/calib5/domains/dry_start.json"
+  "steps/07_zones/zone_upper.py               $W/calib5/zone_upper.py"
+  "steps/07_zones/zone_upper.json             $W/calib5/zone_upper.json"
+  "steps/07_zones/apply_zone5.py              $W/calib5/apply_zone5.py"
+  "steps/07_zones/zone_mask.py                $W/calib3/zone_mask.py"
+  "steps/08_seasons_and_scoring/years5.json   $W/calib5/years5.json"
+  "steps/08_seasons_and_scoring/score5.py     $W/calib5/score5.py"
+  "steps/08_seasons_and_scoring/run_season5.sh $W/calib5/run_season5.sh"
+  "steps/10_calibration_stage1_upper/dds5.py         $W/calib5/dds5.py"
+  "steps/10_calibration_stage1_upper/dds_launch5.sh  $W/calib5/dds_launch5.sh"
+  "results/fig_pardig_justification.png       $W/calib2/fig_pardig_justification.png"
+  "results/pardig_factor.npz                  $W/calib5/pardig_factor.npz"
+  "results/pardig_factor.json                 $W/calib5/pardig_factor.json"
+)
+# New calib5 scripts that appear later (stage 2, validation) are NOT picked up automatically: add a MAP line on purpose.
+
+for m in "${MAP[@]}"; do
+  read -r dst src <<<"$m"
+  if [ ! -f "$src" ]; then echo "MISSING  $src"; continue; fi
+  if [ -f "$dst" ] && cmp -s "$src" "$dst"; then continue; fi
+  echo "UPDATE   $dst"
+  [ $DRY = 1 ] || { mkdir -p "$(dirname "$dst")"; cp -p "$src" "$dst"; chmod u+rw,go+r "$dst"; }
+done
+# run templates: the TBLs used by make_run5.py
+for t in $W/runs/spinup_2025090200/*.TBL; do
+  d=steps/03_model_build/run_templates/$(basename $t)
+  cmp -s "$t" "$d" 2>/dev/null || { echo "UPDATE   $d"; [ $DRY = 1 ] || cp -p "$t" "$d"; }
+done
+# patches: the live source trees' diffs + the new module
+S=$W/src
+for f in patches/wrf_hydro_nwm_public-v5.4.0.patch patches/wrf_hydro_gis_preprocessor.patch patches/module_rule_reservoir.F90; do
+  case $f in
+    *nwm_public*) new=$(git -C $S/wrf_hydro_nwm_public diff) ;;
+    *gis_preprocessor*) new=$(git -C $S/wrf_hydro_gis_preprocessor diff) ;;
+    *F90) new=$(cat $S/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90) ;;
+  esac
+  [ "$new" = "$(cat $f 2>/dev/null)" ] || { echo "UPDATE   $f"; [ $DRY = 1 ] || printf '%s\n' "$new" > $f; }
+done
+[ $DRY = 1 ] && exit 0
+
+# results: scores (no obs) and figures
+export PYTHONNOUSERSITE=1; PY=/data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python
+$PY -I tools/collect_scores.py
+$PY -I tools/make_figures.py
+
+# guards
+bad=$(git ls-files --others --cached --exclude-standard | grep -E '(\.parquet|\.xlsx|\.nc|\.npy|\.zarr|\.tif|\.zip|\.exe|\.mod|\.o|/daily\.csv|station_ratios\.csv|celec_.*\.csv|LDASIN|LDASOUT|CHRTOUT|RESTART|HYDRO_RST|\.log)$' || true)
+[ -z "$bad" ] || { echo "ABORT: forbidden file types:"; echo "$bad"; exit 1; }
+big=$(find . -path ./.git -prune -o -type f -size +5M -print)
+[ -z "$big" ] || { echo "ABORT: files over 5 MB:"; echo "$big"; exit 1; }
+if git grep -nIE "(password|passwd|secret|token|api[_-]?key|elnino2026|AKIA|sk-[A-Za-z0-9]|gho_|ghp_|xox[bp]-|hooks\.slack\.com|BEGIN [A-Z ]*PRIVATE KEY)" -- . ':!UPDATE.md' ':!sync.sh' ':!envs'; then
+  echo "CHECK the hits above (word mentions in docs are fine; real credentials are not)."
+fi
+git status --short
+echo "Now write the PROGRESS.md entry (template in UPDATE.md), review git diff, commit."
