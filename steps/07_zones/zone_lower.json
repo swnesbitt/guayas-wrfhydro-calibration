@@ -1,0 +1,28 @@
+{
+ "source": "calib3/zone.npz (zone v2, calib3/zone_mask.py)",
+ "lower_km2": 4995.8,
+ "upper_km2": 4187.6,
+ "lacapilla_basin_km2": 9183.4,
+ "upper_inside_basin": 1.0,
+ "rt_equals_basin_minus_upper": true,
+ "rt_cells_basin_not_in_either": 0,
+ "shared_rt_cells": 0,
+ "shared_lsm_cells": 0,
+ "shared_gw_buckets": 0,
+ "shared_links": 0,
+ "gw_tie_buckets_given_to_upper": [
+  1332,
+  1364,
+  1773,
+  1778,
+  1808
+ ],
+ "lsm_cells": 557,
+ "lsm_km2": 5013.0,
+ "gw_buckets": 174,
+ "links": 204,
+ "lacapilla_link_1520_in_zone": true,
+ "lacapilla_feature_id": 2328,
+ "dam_link_439_in_zone": false,
+ "ok": true
+}

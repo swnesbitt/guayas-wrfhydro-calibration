@@ -1,0 +1,102 @@
+{
+ "2017": {
+  "start": "2016100101",
+  "end": "2017053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1617",
+  "score": [
+   "2017-01-01",
+   "2017-05-31"
+  ],
+  "role": "valid"
+ },
+ "2018": {
+  "start": "2017100101",
+  "end": "2018053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2018-01-01",
+   "2018-05-31"
+  ],
+  "role": "valid"
+ },
+ "2019": {
+  "start": "2018100101",
+  "end": "2019053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2019-01-01",
+   "2019-05-31"
+  ],
+  "role": "calib"
+ },
+ "2020": {
+  "start": "2019100101",
+  "end": "2020053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2020-01-01",
+   "2020-05-31"
+  ],
+  "role": "valid"
+ },
+ "2021": {
+  "start": "2020100101",
+  "end": "2021053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2021-01-01",
+   "2021-05-31"
+  ],
+  "role": "calib"
+ },
+ "2022": {
+  "start": "2021100101",
+  "end": "2022053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2022-01-01",
+   "2022-05-31"
+  ],
+  "role": "valid"
+ },
+ "2023": {
+  "start": "2022100101",
+  "end": "2023053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2023-01-01",
+   "2023-05-31"
+  ],
+  "role": "calib"
+ },
+ "2024": {
+  "start": "2023100101",
+  "end": "2024053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2024-01-01",
+   "2024-05-31"
+  ],
+  "role": "valid"
+ },
+ "2025": {
+  "start": "2024100101",
+  "end": "2025053123",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725",
+  "score": [
+   "2025-01-01",
+   "2025-05-31"
+  ],
+  "role": "calib"
+ },
+ "2026": {
+  "start": "2025100101",
+  "end": "2026111523",
+  "forcing": "/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_1725,/data/elnino-ec/a/snesbitt/wrfhydro/forcing/pardigreg22_2026",
+  "score": [
+   "2026-01-01",
+   "2026-11-15"
+  ],
+  "role": "test"
+ }
+}

@@ -2,22 +2,44 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 04:05Z)
+## Current status (2026-11-30 05:00Z)
 
-**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): RUNNING, iteration 2 of 10.**
-- Objective (lower is better): defaults 0.433; round-2 best 0.291 (current best); iteration 1 candidates 0.307, 0.324, 0.293.
-- Continues on the original `pardigreg_*` forcing (below 500 m the new factor differs by under 1 %).
+**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): RUNNING, iteration 3 of 10.**
+- Objective (lower is better): defaults 0.433; round-2 best 0.291 (current best); iteration 2 candidates 0.314, 0.302, 0.310.
+- Continues on the original `pardigreg_*` forcing (below 500 m the new factor differs by under 1 %). Expected to end ~12Z.
 
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING, iteration 1 of 10.**
-- `res_f0` fixed at her 0.3098. Iteration 0 score (1 − her score; lower is better): defaults 0.938 (mean KGE 0.21),
-  round-2 best 1.615 (mean KGE −0.22). The round-2 set, tuned on PARDIG and natural inflow, does badly on her 2002–2003 setup.
+**PARDIG calibration, stage 2 (lower Daule, La Capilla): BUILT, starts automatically** when stage 1 and the
+`pardigreg22_*` forcing are both finished (step 11). Expected start ~13Z, ~10 h.
 
-**PARDIG factor rebuilt with the ×2.2 logistic (step 01 §5b, step 02).** Forcing job 1243998 running (2016–17 done).
-Stage 2 and the validation runs will use `pardigreg22_*`.
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING.**
 
-**Next:** stage 2 of the PARDIG calibration (lower zone, La Capilla), then the comparison (step 13).
+**PARDIG factor rebuilt with the ×2.2 logistic (step 01 §5b, step 02).** Forcing job 1243998 running (2016–17 done,
+2017–25 nearly done). Stage 2 and the validation runs use `pardigreg22_*`.
+
+**Next:** stage 2 runs by itself; then validation (2017, 2018/2020/2022/2024, 2026 test) and the comparison (step 13).
 
 **Operations:** unchanged (round 5; the tablero uses WRF-RRI Hydro).
+
+## 2026-11-30 05:00Z: stage 2 of the PARDIG calibration built, auto-start armed
+
+- **What:** stage 2 (lower Daule, dam → La Capilla) built and set to start after stage 1 (step 11). Steve: *"continue with
+  wrf-hydro"*. Watcher `after_stage1.sh` running on the login node.
+- **Zone:** calib3's dam → La Capilla zone minus 5 GW buckets tied with the upper zone: 4,995.8 km², 557 LSM cells,
+  174 buckets, 204 links. Disjoint from the upper zone; together they are the 9,183.4 km² La Capilla basin.
+- **Objective:** La Capilla directly vs CELEC (no withdrawal, as WRF-RRI Hydro was scored), (1 − KGE) + 0.3 |top-5 % − 1|,
+  local daily Jan–May, mean of 2019/2021/2023/2025. Upper zone fixed at the stage-1 best; forcing `pardigreg22_*`.
+- **Scorer test** (stage-1 runs, old forcing, lower zone at defaults, 2019):
+
+  | Target | Period | KGE | r | β | γ | NSE | Objective |
+  |---|---|---|---|---|---|---|---|
+  | La Capilla, stage-1 defaults | 1 Jan – 31 May 2019 | 0.369 | 0.674 | 0.948 | 1.537 | −0.177 | 0.663 |
+  | La Capilla, stage-1 round-2 best | 1 Jan – 31 May 2019 | 0.438 | 0.629 | 1.007 | 1.421 | −0.250 | 0.593 |
+
+  Simulated La Capilla is too flashy (γ 1.4–1.5, peaks ~1.75× observed): the lower zone has something to fix.
+- **Iteration 0:** defaults and calib4 round 5 re-expressed on the uncalibrated base.
+- **Runtime / resources:** 129 season jobs (incl. 1 smoke) of ~36 min, 20 ranks, 48 GB; ~11 rounds of ~55 min.
+- **Files:** `calib5/{check_zone_lower.py,zone_lower.*,years5_22.json,run_season5b.sh,score5_lower.py,dds5_lower.py,
+  dds_launch5_lower.sh,stage2_prep.py,after_stage1.sh}`; all added to `sync.sh`.
 
 ## 2026-11-30 ~04:15Z: smooth PARDIG elevation factor, ×2.2 ceiling
 

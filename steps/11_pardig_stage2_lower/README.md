@@ -1,25 +1,59 @@
-# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (PLANNED, not yet run)
+# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (BUILT 2026-11-30; starts automatically after stage 1)
 
 **Purpose:** with the upper-zone parameters fixed at the stage-1 best, calibrate the lower zone against La Capilla.
 In WRF-RRI Hydro's setup this is the main model, which receives the dam release as its boundary.
 
-## Design (from the plan)
+## What was built
 
-- **Zone:** the lower Daule, dam → La Capilla (step 07). Copy `calib3/zone.npz` to `zone_lower.npz` in the live folder, or
-  regenerate it with `zone_mask.py` on `domains/base_dry`.
-- **Fixed base domain:** `domains/upper_best = apply_zone5.apply(domains/base_dry, …, best_params.json["upper"], zone_upper.npz)`.
-  It keeps the same dry cold start and S0_clim reservoir (step 06).
-- **Candidates:** `apply_zone5.apply(domains/upper_best, evals/<tag>/DOMAIN, lower_params, zone_lower.npz, tag="params_lower.json")`.
-- **Free parameters:** the same 10 multipliers and ranges as stage 1, with the same DDS settings (`10 3`, four seasons). For mann, coeff and zmax, the wider ranges
-  from the earlier zone calibration can be considered (mann 0.5–3, coeff 0.05–3, zmax 0.3–4).
-- **Seasons:** the four calibration seasons, 2019, 2021, 2023 and 2025, scored 1 Jan – 31 May (step 08). 2017, WRF-RRI Hydro's
-  validation case, stays out of sample.
-- **Objective:** La Capilla daily flow vs CELEC `Q_lacapilla`.
-  - **Model output:** frxst link 1520, already written to every run's `frxst_pts_out.txt`.
-  - **Score:** same form as stage 1: (1 − KGE) + 0.3 |top-5 % volume ratio − 1|.
-  - **Decision for Steve:** score La Capilla directly (the design names La Capilla), or score the *local* flow (La Capilla − dam release) with a fitted constant withdrawal. See the open questions in [PLAN.md](../../PLAN.md).
-- **New code needed:**
-  - a `score5_lower.py`, which reads `frxst_pts_out.txt` and the CELEC La Capilla column;
-  - a `dds5_lower.py` variant of `dds5.py`, with BASE = `domains/upper_best`, ZONE = `zone_lower.npz` and its own log.
-  - When either exists, add it to `sync.sh` and to this folder.
-- **Resources:** the same as stage 1: (2 + 10 × 3) candidates × 4 seasons, about 128 jobs of about 36 min, 20 ranks, 48 GB.
+| File | What it does |
+|---|---|
+| `../07_zones/check_zone_lower.py` → `zone_lower.npz/.json` | The calib3 dam → La Capilla zone (v2, `zone_mask.py`) minus 5 two-cell GW buckets that are split 1:1 with the upper zone and passed the ≥ 0.5 share test in both masks. The upper zone keeps them; otherwise the chained calls would multiply their Coeff/Zmax twice. Checked disjoint from `zone_upper.npz` on all four grids. |
+| `years5_22.json` | `years5.json` with the forcing changed to `pardigreg22_*` (the ×2.2 logistic factor, step 01 §5b). Same roles and windows. |
+| `run_season5b.sh` | Copy of `run_season5.sh` with the seasons file as an argument; runs `score5.py` (natural inflow, kept as `score_upper.json`) and then `score5_lower.py`. |
+| `score5_lower.py` | La Capilla from `frxst_pts_out.txt` (feature 2328 = Route_Link row 1520) vs CELEC `Q_lacapilla`. Local (UTC−5) daily Jan–May means, **no withdrawal fitted** (as WRF-RRI Hydro was scored). Objective (1 − KGE) + 0.3 \|top-5 % volume − 1\|. Also logs the natural-inflow metrics of the same run as a check. |
+| `dds5_lower.py`, `dds_launch5_lower.sh` | Stage-2 DDS. Base `domains/upper_best`; candidates `apply_zone5.apply(upper_best, evals2/<tag>/DOMAIN, lower, zone_lower.npz, tag="params_lower.json")`. The same 10 multipliers and ranges as stage 1, 10 iterations × 3 candidates × 4 seasons (2019/2021/2023/2025). Jobs `wrfh_cal5L_*`; at most 12 `wrfh_cal5*` jobs over both stages; production first; SLURM_* stripped; never the elnino-ec partition. Own `dds2_log.csv` and `evals2/`. |
+| `stage2_prep.py` | Steps for the watcher: stage-1 completeness, `domains/upper_best` + `best_params.json` {"upper"} (checked inside and outside the zone), the smoke DOMAIN, the smoke check. |
+| `after_stage1.sh` | The watcher (below). |
+
+**Iteration 0:** defaults (all 1) and calib4 round 5 expressed on the uncalibrated base. calib4 multiplied calib2's
+round-2 domain, which is the base × the round-2 best (checked cell by cell), so the set is round-2 best × calib4
+multiplier: refkdt 1.73, slope 1.97, bexp 1.66, smcmax 0.906, dksat 1.19, ovrough 0.392, retdep 0.522, mann 1.42,
+zmax 0.620, coeff 0.084. refkdt is above the DDS range (1.333) and is evaluated as is.
+
+## Zone
+
+| | Lower (dam → La Capilla) | Upper (reservoir catchment) |
+|---|---|---|
+| 250 m routing area | 4,995.8 km² | 4,187.6 km² |
+| 1 km LSM cells | 557 | 464 |
+| GW buckets | 174 | 113 |
+| Route_Link reaches | 204 (includes La Capilla, row 1520) | 178 (includes the dam reach, row 439) |
+
+Shared cells, buckets and links: 0. Upper + lower = the La Capilla basin exactly (9,183.4 km²).
+
+## Scorer test
+
+Read-only on the stage-1 runs (old `pardigreg_*` forcing, lower zone at defaults), season 2019:
+
+| Run | La Capilla KGE | r | β | top-5 % ratio | Objective | Natural-inflow KGE |
+|---|---|---|---|---|---|---|
+| stage-1 defaults | 0.369 | 0.674 | 0.948 | 1.108 | 0.663 | 0.523 (= stage-1 score) |
+| stage-1 round-2 best (upper) | 0.438 | 0.629 | 1.007 | 1.104 | 0.593 | 0.691 |
+
+## How it starts
+
+`after_stage1.sh` runs detached on the login node. It:
+1. Waits until the stage-1 driver has exited, `dds_log.csv` has iterations 0–10 complete and no `wrfh_cal5_*` job is
+   left, and the `pardigreg22_*` forcing job has ended COMPLETED with 12,399 / 74,329 / 8,880 files.
+2. Builds `domains/upper_best` and `best_params.json`.
+3. Runs a smoke season (2019, lower defaults on upper_best, `pardigreg22_*`) and checks that La Capilla scores.
+4. Runs `dds_launch5_lower.sh 10 3`.
+
+Any failure is logged and it stops without launching. Stop it with `kill $(cat logs/after_stage1.pid)`; once stage 2 has
+started, `kill $(cat logs/dds2.pid)` and `scancel` the `wrfh_cal5L_*` jobs.
+
+**Resources:** (2 + 10 × 3) candidates × 4 seasons + 1 smoke = 129 jobs of about 36 min, 20 ranks, 48 GB; about 11 rounds
+of ~55 min, so ~10 h.
+
+**Note:** stage 2 runs the upper zone on `pardigreg22_*` although stage 1 was fitted on `pardigreg_*`. Below 500 m the two
+differ by +0.8 %; the natural-inflow check per season shows any shift.
