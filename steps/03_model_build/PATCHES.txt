@@ -1,0 +1,20 @@
+2026-11-27: numpy.in1d -> numpy.isin (numpy>=2.4 removed in1d; identical for 1-D). See git diff.
+2026-11-27: Waterbody_SpatialJoin: RouteLink.nc points are read by GDAL in model-CRS meters but tagged geographic;
+            use the lakes' (projected) SRS for them when the extent is > 360 (else 0 lakes join reaches).
+2026-11-27: Waterbody_SpatialJoin: RouteLink.nc points are read by GDAL in model-CRS meters but tagged geographic;
+            use the lakes' (projected) SRS for them when the extent is > 360 (else 0 lakes join reaches).
+2026-11-27: Waterbody_SpatialJoin: initialize trans = False (unset when the SRSs already match).
+2026-11-27: Create_SoilProperties_and_Hydro2D.py landClass = "MODIS" (geo_em land use is MODIFIED_IGBP_MODIS_NOAH).
+2026-11-27: NEW src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90 + hook in module_levelpool.F90 (+ CMakeLists,
+            Makefile): Daule-Peripa operated by the WRF-RRI Hydro "flood_v3" rule (ops_run.py hanasaki_v2, params
+            RRI_forcing/DAM/release_rule_v3.json) when a rule file (env WRFH_RES_RULE_FILE, default ./reservoir_rule.txt)
+            names the lake; stock level pool otherwise.  Standalone check vs RRI's daily loop over CELEC 2013-2026:
+            max |release diff| 2e-4 m3/s, |level diff| 9e-6 m (calib/rule/).  Build: build/v5.4.0-spatial-rri.
+2026-11-28: module_rule_reservoir.F90 (backup .pre-rristart-20261128): optional rule-file keys to start Daule-Peripa
+            exactly as a WRF-RRI Hydro operational forecast does: init_storage_m3 (useful storage, overrides init_level
+            and the restart level), init_hist n ... (RRI's 7-day total-inflow window, oldest first; the window no longer
+            starts empty), et0_days n ... (RRI's daily reservoir ET0 from start_date; et0_clim after).  Without the keys
+            the output is bit-identical (calib/rule CELEC 2013-2026 regression).  Replaying RRI forecast members
+            (2026112700/2026112800 gfs-argacm2, 2026112700 ifs-arg) from RRI's state: max |release diff| 2e-5 m3/s,
+            |level diff| 4e-6 m (calib2/rule_start/seeding_check.json).  State from calib2/rri_start.py, applied by
+            calib2/make_warm_rri.py.  Build: build/v5.4.0-spatial-rri2 (build/build_rri2.sh); v5.4.0-spatial-rri unchanged.

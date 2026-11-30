@@ -1,0 +1,13 @@
+{
+ "lake_cells": 234,
+ "upper_km2": 4187.6,
+ "calib_mask_km2": 4187.6,
+ "overlap_of_upper_in_calib_mask": 1.0,
+ "overlap_of_calib_mask_in_upper": 1.0,
+ "cells_shared_with_calib3_lower_zone": 0,
+ "lsm_cells": 464,
+ "lsm_km2": 4176.0,
+ "gw_buckets": 113,
+ "links": 178,
+ "dam_link_439_in_zone": true
+}

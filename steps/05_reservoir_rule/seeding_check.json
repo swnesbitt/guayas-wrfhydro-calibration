@@ -1,0 +1,27 @@
+{
+ "2026112700 gfs-argacm2 from 2026112600": {
+  "days": 4,
+  "max_release_diff_m3s": 2e-05,
+  "max_level_diff_m": 2e-06
+ },
+ "2026112700 gfs-argacm2 from 2026112700": {
+  "days": 3,
+  "max_release_diff_m3s": 1e-05,
+  "max_level_diff_m": 2e-06
+ },
+ "2026112800 gfs-argacm2 from 2026112700": {
+  "days": 4,
+  "max_release_diff_m3s": 2e-05,
+  "max_level_diff_m": 2e-06
+ },
+ "2026112800 gfs-argacm2 from 2026112800": {
+  "days": 3,
+  "max_release_diff_m3s": 1e-05,
+  "max_level_diff_m": 2e-06
+ },
+ "2026112700 ifs-arg from 2026112600": {
+  "days": 4,
+  "max_release_diff_m3s": 1e-05,
+  "max_level_diff_m": 4e-06
+ }
+}

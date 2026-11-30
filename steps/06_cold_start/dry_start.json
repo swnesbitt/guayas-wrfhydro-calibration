@@ -1,0 +1,60 @@
+{
+ "layers": [
+  {
+   "layer": 0,
+   "land_cells": 8267,
+   "smois_before_mean": 0.2,
+   "smois_after_mean": 0.0946,
+   "smois_before_range": [
+    0.2,
+    0.2
+   ],
+   "smois_after_range": [
+    0.047,
+    0.138
+   ]
+  },
+  {
+   "layer": 1,
+   "land_cells": 8267,
+   "smois_before_mean": 0.21,
+   "smois_after_mean": 0.0946,
+   "smois_before_range": [
+    0.21,
+    0.21
+   ],
+   "smois_after_range": [
+    0.047,
+    0.138
+   ]
+  },
+  {
+   "layer": 2,
+   "land_cells": 8267,
+   "smois_before_mean": 0.25,
+   "smois_after_mean": 0.0946,
+   "smois_before_range": [
+    0.25,
+    0.25
+   ],
+   "smois_after_range": [
+    0.047,
+    0.138
+   ]
+  },
+  {
+   "layer": 3,
+   "land_cells": 8267,
+   "smois_before_mean": 0.27,
+   "smois_after_mean": 0.0946,
+   "smois_before_range": [
+    0.27,
+    0.27
+   ],
+   "smois_after_range": [
+    0.047,
+    0.138
+   ]
+  }
+ ]
+}
