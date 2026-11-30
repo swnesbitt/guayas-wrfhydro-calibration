@@ -25,7 +25,7 @@ operated by the rule; any other lake stays on the stock level pool.
 - `init_hist n …`: RRI's 7-day inflow window, oldest first.
 - `et0_days n …`: daily ET0 from `start_date`.
 
-**calib5 uses only `init_storage_m3 1830838667`.** It has no `init_hist`, so the window starts empty (step 06).
+**Both calibrations use only `init_storage_m3 1830838667`.** It has no `init_hist`, so the window starts empty (step 06).
 
 ## Regression checks (already passed; rerun after any change to the module)
 
@@ -47,7 +47,7 @@ operated by the rule; any other lake stays on the stock level pool.
 2. **Start keys** (2026-11-28). Three RRI forecast members were replayed from RRI's own state. The worst case was
    max |release difference| 2 × 10⁻⁵ m³/s and |level difference| 4 × 10⁻⁶ m ([`seeding_check.json`](seeding_check.json)).
    Without the keys, the output is bit-identical to check 1.
-3. **In calib5** (step 09), each season's `score.json` records the start state:
+3. **In the PARDIG calibration** (step 09), each season's `score.json` records the start state:
    - the rule log's initial storage, 1,830,838,667 m³;
    - the first-hour level, 79.478 m;
    - the storage implied by that level, 1.8302 × 10⁹ m³.

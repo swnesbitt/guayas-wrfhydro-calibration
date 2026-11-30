@@ -1,6 +1,6 @@
 # Step 03: Build WRF-Hydro v5.4.0 with the Guayas patches (`v5.4.0-spatial-rri2`)
 
-**Purpose:** this step compiles the standalone (offline) WRF-Hydro executable that calib5 uses. It is NCAR v5.4.0 with
+**Purpose:** this step compiles the standalone (offline) WRF-Hydro executable that both calibrations use. It is NCAR v5.4.0 with
 SPATIAL_SOIL, plus one new module, the WRF-RRI Hydro rule reservoir for Daule-Peripa (step 05).
 
 ## Inputs
@@ -37,7 +37,7 @@ cmake <src> -DSPATIAL_SOIL=1 -DWRF_HYDRO=1 -DNetCDF_ROOT=$NETCDF -DCMAKE_BUILD_T
 
 - The executable is `build/v5.4.0-spatial-rri2/Run/wrf_hydro_NoahMP.exe`. `make_run5.py` (step 06) symlinks it into each run as `wrf_hydro.exe`.
 - **Check 1:** `nm`/`strings` on the executable shows `rule_reservoir`.
-- **Check 2:** a run with `reservoir_rule.txt` in the run directory logs the rule's initial storage line. In calib5 it reads `1830838667` m³; see `results/calib5_start_check.json`.
+- **Check 2:** a run with `reservoir_rule.txt` in the run directory logs the rule's initial storage line. With the shared cold start (step 06) it reads `1830838667` m³; see `results/calib5_start_check.json`.
 - **Check 3 (regression):** without a rule file, the output is the stock level pool.
 
 ## Run templates (`run_templates/`)

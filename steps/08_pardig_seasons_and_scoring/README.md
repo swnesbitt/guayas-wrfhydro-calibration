@@ -1,26 +1,26 @@
-# Step 08 (option 2): Seasons and scoring
+# Step 08 (PARDIG calibration): Seasons and scoring
 
 **Purpose:** this step fixes which wet seasons calibrate, validate and test the model, and how each season is scored.
 
-## Seasons (`years5.json`, option 2, since 2026-11-30 02:30Z)
+## Seasons (`years5.json`, since 2026-11-30 02:30Z)
 
 | Role | Seasons (scored year Y) | Run | Score window | Forcing |
 |---|---|---|---|---|
 | **Calibration** | 2019, 2021, 2023, 2025 | 1 Oct (Y−1) 01Z → 31 May Y 23Z | 1 Jan – 31 May | `pardigreg_1725` |
-| Validation, RRI's season | 2017 | 1 Oct 2016 01Z → 31 May 2017 23Z | La Capilla 1 Jan – 31 May 2017 and 30 Nov 2016 – 30 May 2017; natural inflow | `pardigreg_1617` |
+| Validation, WRF-RRI Hydro's season | 2017 | 1 Oct 2016 01Z → 31 May 2017 23Z | La Capilla 1 Jan – 31 May 2017 and 30 Nov 2016 – 30 May 2017; natural inflow | `pardigreg_1617` |
 | Validation, other | 2018, 2020, 2022, 2024 | 1 Oct (Y−1) 01Z → 31 May Y 23Z | 1 Jan – 31 May | `pardigreg_1725` |
 | Test | 2026 | 1 Oct 2025 01Z → 15 Nov 2026 23Z | 1 Jan – 4 Nov (end of CELEC data) | `pardigreg_1725,pardigreg_2026` |
 
 **Why these seasons.** WRF-RRI Hydro was calibrated on January–May 2002 and 2003 (GRDC La Capilla and Vinces) and
-validated on its 2017 case. PARDIG does not cover 2002–2003, so option 2 calibrates on other PARDIG wet seasons and keeps
-2017 out of sample, so both models are compared on the same validation season. Option 1 (step 12) reproduces the
+validated on its 2017 case. PARDIG does not cover 2002–2003, so the PARDIG calibration uses other PARDIG wet seasons and keeps
+2017 out of sample, so both models are compared on the same validation season. The RRI calibration (step 12) repeats the
 2002–2003 calibration itself.
 
 **Why cold starts.** Each season is an independent cold start (step 06), so no season carries a state calibrated in another,
 and seasons can run in parallel.
 
-*History: a five-season calibration (2017/19/21/23/25, 29–30 Nov) and a 2017-only calibration (30 Nov, iteration 0) were
-stopped and archived in `calib5/archive_5season_20261130/` and `calib5/archive_2017only_20261130/`.*
+*History: a five-season version (2017/19/21/23/25, 29–30 Nov) and a 2017-only version (30 Nov, iteration 0) were
+stopped and archived in `archive_5season_20261130/` and `archive_2017only_20261130/` in the live folder.*
 
 ## Objective (`score5.py`, stage 1)
 
@@ -41,7 +41,7 @@ objective = (1 − KGE) + 0.3 · | V_sim / V_obs − 1 |
 - KGE uses r, the bias β = μ_sim/μ_obs and the variability γ = σ_sim/σ_obs.
 - V is the volume over the observed top 5 % of days. It is reported as `peak_ratio` in the scores.
 
-**Evaluation objective.** The mean over the calibration seasons. Since 2026-11-30 that is the 2017 season alone. A failed season scores 9.
+**Evaluation objective.** The mean over the calibration seasons. Since 2026-11-30 02:30Z that is 2019, 2021, 2023 and 2025. A failed season scores 9.
 
 **Start state.** `score.json` also records the start state (see step 06).
 

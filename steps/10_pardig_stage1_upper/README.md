@@ -1,4 +1,4 @@
-# Step 10 (option 2): Calibration stage 1, upper Daule (DDS on natural inflow)
+# Step 10 (PARDIG calibration): Stage 1, upper Daule (DDS on natural inflow)
 
 **Purpose:** calibrate the 10 parameter multipliers inside the upper zone (step 07) against CELEC natural inflow to
 Daule-Peripa over the **PARDIG seasons 2019, 2021, 2023 and 2025** (cold start 1 Oct, scored 1 Jan – 31 May; step 08).
@@ -18,7 +18,7 @@ The DDS runs as follows:
 - **Evaluation:** each candidate is **four** season jobs (2019, 2021, 2023, 2025), and its objective is the mean of the
   season scores. The driver takes the calibration seasons from `years5.json` (role `calib`).
 - **Rounds:** **10** after iteration 0, so (2 + 10 × 3) × 4 = **128 season jobs**; at most 12 at once (`MAXJOBS = 12`,
-  leaving room for option 1, step 12).
+  leaving room for the RRI calibration, step 12).
 - **Launch:** `./dds_launch5.sh 10 3`.
 - **Seed:** the RNG seed is 20261130.
 
@@ -57,10 +57,10 @@ If you are on another cluster, replace `production_pending()` with your own rule
 ```bash
 cd /data/elnino-ec/a/snesbitt/wrfhydro/calib5
 ./dds_launch5.sh 10 3       # background driver on the LOGIN node; pid -> logs/dds.pid, log -> logs/dds.log
-                             # args: n_iter K (defaults 8 3; calib5 uses 10 3)
+                             # args: n_iter K (defaults 8 3; this stage uses 10 3)
 # stop submitting (running seasons finish):
 kill $(cat logs/dds.pid)
-# also cancel calib5 season jobs (only these):
+# also cancel this calibration's season jobs (only these):
 squeue -u $USER -h -o '%i %j' | awk '$2 ~ /^wrfh_cal5_/ {print $1}' | xargs -r scancel
 # resume: same command. It replays the RNG from dds_log.csv (identical candidates) and skips seasons whose status is done.
 ./dds_launch5.sh 10 3
@@ -74,7 +74,7 @@ squeue -u $USER -h -o '%i %j' | awk '$2 ~ /^wrfh_cal5_/ {print $1}' | xargs -r s
 - **Driver:** the driver itself is a single sleeping Python process.
 
 *An earlier five-season version (5 seasons per evaluation, 3 candidates per round, iterations 0–2) ran 29–30 Nov 2026.
-It is archived in `calib5/archive_5season_20261130/`.*
+It is archived in `archive_5season_20261130/` in the live folder.*
 
 ## Outputs (live)
 

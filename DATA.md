@@ -1,4 +1,4 @@
-# Data used by calib5 (option 2) and calib6 (option 1)
+# Data used by the RRI calibration and the PARDIG calibration
 
 ## Private-data rules (read first)
 
@@ -35,10 +35,10 @@
 | WRF-RRI Hydro settings (reservoir v2, flood_v3 rule, S0_clim, Baba and ET0 climatologies; 2017 case) | rule port and cold start (05, 06) | n/a | `RRI_2017_case/config.json`, `RRI_forcing/DAM/release_rule_v3.json` | Deffi Putri / the PI | project, not redistributed here (only the numbers are quoted) |
 | Province and canton outlines | maps only (04) | static | `tablero_guayas/data/static/geo.json` | project file | n/a |
 
-**Rain products used only by earlier rounds** (CHIRPS v3, PDIR-Now, IMERG Late) are not inputs to calib5.
-`forcing/hind_1517` contains CHIRPS × PDIR-Now rain, but calib5 keeps only its meteorology. Its rain is replaced by PARDIG.
+**Rain products used only by earlier rounds** (CHIRPS v3, PDIR-Now, IMERG Late) are not inputs to the PARDIG calibration.
+`forcing/hind_1517` contains CHIRPS × PDIR-Now rain, but the PARDIG calibration keeps only its meteorology. Its rain is replaced by PARDIG.
 
-## Additional inputs for option 1 (calib6)
+## Additional inputs for the RRI calibration
 
 | Input | Use | Period | Where | License / access |
 |---|---|---|---|---|
@@ -53,9 +53,9 @@ No observations are copied into this repository; scripts read them in place.
 | Product | Step | Location (keeling) | In this repo? |
 |---|---|---|---|
 | `gauge_qc_daily.parquet` (gauge + PARDIG pairs, flags) | 01 | `pardig_hist/` | no (private) |
-| `station_ratios.csv` | 01 | `wrfhydro/calib5/` | no (private) |
-| `pardig_factor.npz/json` (regional factor field) | 01 | `wrfhydro/calib5/` | **yes**, `results/` |
+| `station_ratios.csv` | 01 | PARDIG calibration folder (paths.md) | no (private) |
+| `pardig_factor.npz/json` (regional factor field) | 01 | PARDIG calibration folder | **yes**, `results/` |
 | LDASIN forcing `pardigreg_{1617,1725,2026}` (~19 GB) | 02 | `wrfhydro/forcing/` | no (regenerate) |
-| `domain/DOMAIN`, `calib5/domains/base_dry` | 04, 06 | `wrfhydro/` | no (regenerate) |
-| `zone_upper.npz` | 07 | `wrfhydro/calib5/` | no (regenerate; `zone_upper.json` summary is in step 07) |
-| per-season `score.json` | 08–10 | `wrfhydro/calib5/evals/` | scores only, `results/calib5_scores.csv` |
+| `domain/DOMAIN`, `domains/base_dry` | 04, 06 | `wrfhydro/` and the PARDIG calibration folder | no (regenerate) |
+| `zone_upper.npz` | 07 | PARDIG calibration folder | no (regenerate; `zone_upper.json` summary is in step 07) |
+| per-season `score.json` | 08–10 | `evals/` in the PARDIG calibration folder | scores only, `results/calib5_scores.csv` |

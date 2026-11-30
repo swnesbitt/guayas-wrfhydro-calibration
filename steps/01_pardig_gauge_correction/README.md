@@ -1,7 +1,7 @@
 # Step 01: Gauge correction of PARDIG (regional factor)
 
 **Purpose:** PARDIG-NRT underestimates rain gauges in the Guayas basin, more so in the Andes. This step builds the rain
-factor that calib5 applies to raw PARDIG: the elevation-band factor, reshaped by a smooth regional field fitted to
+factor that the PARDIG calibration applies to raw PARDIG: the elevation-band factor, reshaped by a smooth regional field fitted to
 quality-controlled gauges. Everything downstream (forcing, calibration) depends on it, so it comes first.
 
 The method has six parts, in order:
@@ -13,7 +13,7 @@ The method has six parts, in order:
 | 2 | Gauge QC, paired with PARDIG at each gauge | `gauge_qc.py` (needs `inamhi_email_daily.py` first) | `pardig_hist/gauge_qc_daily.parquet`, `gauge_qc_report.json` |
 | 3 | Station gauge/PARDIG ratios | `regional_factor.py` (part 1); `gauge_factor_check.py` and `wetseason_gauge_check.py` (yearly and seasonal checks) | `station_ratios.csv` (**private**) |
 | 4 | Elevation-band factor | fixed values (see below); `fit_logistic_factor.py` is the verification-only smooth version | none |
-| 5 | Regional kernel factor and leave-one-out check | `regional_factor.py` (parts 2–3) | `calib5/pardig_factor.npz`, `pardig_factor.json` |
+| 5 | Regional kernel factor and leave-one-out check | `regional_factor.py` (parts 2–3) | `pardig_factor.npz`, `pardig_factor.json` |
 | 6 | Justification figure | none: made by hand on 2026-11-29 from parts 2–4 | `results/fig_pardig_justification.png` |
 
 ## 1. Fetch PARDIG-NRT
@@ -71,7 +71,7 @@ Only rows with an empty flag are used. For each station:
 - gw and pw, the same totals for January–May;
 - r_all = gs/ps and r_wet = gw/pw.
 
-Stations with fewer than 365 valid days are dropped, which leaves 54 stations (30 CELEC, 24 INAMHI). calib5 uses
+Stations with fewer than 365 valid days are dropped, which leaves 54 stations (30 CELEC, 24 INAMHI). The PARDIG calibration uses
 **r_wet**, because the calibration scores January–May.
 
 The station table holds gauge totals and coordinates, so it is **private** and never goes into this repository.
@@ -94,9 +94,9 @@ These are the step factors from the wrf-verif `config.PARDIG_ADJ_BANDS`, fit to 
 |---|---|---|---|---|
 | Factor | ×1.18 | ×1.21 | ×1.27 | ×1.74 |
 
-- **Rounds before calib5:** forcing was built with these bands alone (`02_forcing/pardig_forcing.py`).
+- **Rounds before the PARDIG calibration:** forcing was built with these bands alone (`02_forcing/pardig_forcing.py`).
 - **Inland shortfall:** the CELEC inland gauges still sit about 13 % above band-scaled PARDIG (1.36 / 1.18 ≈ 1.15). That is the reason for step 5.
-- **Logistic factor:** `fit_logistic_factor.py` fits a continuous ×1.19 → ×2.0 version that the verification pages use. calib5 does **not** use it.
+- **Logistic factor:** `fit_logistic_factor.py` fits a continuous ×1.19 → ×2.0 version that the verification pages use. The PARDIG calibration does **not** use it.
 
 ## 5. Regional kernel factor (`regional_factor.py`)
 

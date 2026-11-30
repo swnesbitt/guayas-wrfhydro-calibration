@@ -1,18 +1,19 @@
-# Step 11 (option 2): Calibration stage 2, lower Daule (dam → La Capilla) (PLANNED, not yet run)
+# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (PLANNED, not yet run)
 
 **Purpose:** with the upper-zone parameters fixed at the stage-1 best, calibrate the lower zone against La Capilla.
 In WRF-RRI Hydro's setup this is the main model, which receives the dam release as its boundary.
 
-## Design (from the calib5 plan)
+## Design (from the plan)
 
-- **Zone:** the lower Daule, dam → La Capilla (step 07). Copy `calib3/zone.npz` to `calib5/zone_lower.npz`, or
+- **Zone:** the lower Daule, dam → La Capilla (step 07). Copy `calib3/zone.npz` to `zone_lower.npz` in the live folder, or
   regenerate it with `zone_mask.py` on `domains/base_dry`.
 - **Fixed base domain:** `domains/upper_best = apply_zone5.apply(domains/base_dry, …, best_params.json["upper"], zone_upper.npz)`.
   It keeps the same dry cold start and S0_clim reservoir (step 06).
 - **Candidates:** `apply_zone5.apply(domains/upper_best, evals/<tag>/DOMAIN, lower_params, zone_lower.npz, tag="params_lower.json")`.
 - **Free parameters:** the same 10 multipliers and ranges as stage 1, with the same DDS settings (`10 3`, four seasons). For mann, coeff and zmax, the wider ranges
   from the earlier zone calibration can be considered (mann 0.5–3, coeff 0.05–3, zmax 0.3–4).
-- **Season:** the 2017 season only, scored 1 Jan – 31 May 2017, the same as WRF-RRI Hydro's calibration case.
+- **Seasons:** the four calibration seasons, 2019, 2021, 2023 and 2025, scored 1 Jan – 31 May (step 08). 2017, WRF-RRI Hydro's
+  validation case, stays out of sample.
 - **Objective:** La Capilla daily flow vs CELEC `Q_lacapilla`.
   - **Model output:** frxst link 1520, already written to every run's `frxst_pts_out.txt`.
   - **Score:** same form as stage 1: (1 − KGE) + 0.3 |top-5 % volume ratio − 1|.

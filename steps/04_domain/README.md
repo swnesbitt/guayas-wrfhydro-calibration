@@ -7,7 +7,7 @@
 - the Daule-Peripa reservoir as a reach-based lake;
 - spatial soils.
 
-calib5 does not rebuild it. `make_base_domain.py` (step 06) hard-links `domain/DOMAIN` and changes only `wrfinput.nc`.
+Neither calibration rebuilds it. `make_base_domain.py` (step 06) hard-links `domain/DOMAIN` and changes only `wrfinput.nc`.
 The domain was built on 2026-11-27.
 
 | | |
@@ -67,7 +67,7 @@ python map_basins.py             # basins_final.png (py3 env)
 preprocessor's own tools: `Create_wrfinput_from_Geogrid.py` and `Create_SoilProperties_and_Hydro2D.py` (patched to
 landClass MODIS), on `geo_em.guayas.nc`. The exact command lines were not saved, so run each with `--help`.
 - **Points file:** the final pass used `forecast_points_in.csv`, and `snap_points.py` writes `forecast_points.csv`. Check which one you feed in.
-- **Level pool:** in calib5 the rule reservoir (step 05) replaces the level-pool physics for Daule-Peripa. LAKEPARM still sets the lake's area and geometry.
+- **Level pool:** in both calibrations the rule reservoir (step 05) replaces the level-pool physics for Daule-Peripa. LAKEPARM still sets the lake's area and geometry.
 
 ## Resources
 

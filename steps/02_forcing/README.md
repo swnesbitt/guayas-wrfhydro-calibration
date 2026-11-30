@@ -7,7 +7,7 @@ The work has two stages:
 1. Build `forcing/pardig_{1617,1725,2026}` with the **elevation-band** factor (`pardig_forcing.py`). These
    directories were built for calib2–4 and are reused as they are.
 2. Rescale the rain to the **regional** factor (`rescale_forcing.py`), giving `forcing/pardigreg_{1617,1725,2026}`.
-   calib5 uses only these.
+   The PARDIG calibration uses only these.
 
 ## Inputs
 
@@ -16,7 +16,7 @@ The work has two stages:
 | PARDIG-NRT hourly | `pardig_hist/pardig_2016_2025_ec.zarr`, `wrfhydro/calib2/pardig2026/hourly.npz` | from step 01 |
 | ERA5-Land hourly, 0.1° | `rri/hindcast/era5l/era5land_YYYYMM.nc` | t2m, d2m, sp, u10, v10, ssr, str (net radiation); downloaded for the RRI hindcast |
 | Land grid | `wrfhydro/domain/geo_em.guayas.nc` | step 04 |
-| Regional factor | `wrfhydro/calib5/pardig_factor.npz` (= `results/pardig_factor.npz`) | step 01 |
+| Regional factor | `pardig_factor.npz` in the PARDIG calibration folder (= `results/pardig_factor.npz`) | step 01 |
 | 2026 met after ERA5-Land | `wrfhydro/forcing/bridge` (WRF GFS-ARG chain, made by `bridge_forcing.py`) | only for 2026-11 |
 
 ## How the meteorology is made (`spinup_forcing.py` / `spinup_forcing_geo.py`)
@@ -31,7 +31,7 @@ ERA5-Land is interpolated bilinearly to the grid. The fields are:
 No lapse-rate correction is applied. `spinup_forcing_geo.py` is the same code with the grid taken from `WRFH_GEO`.
 
 `era5l_rad_download.py` downloads ERA5-Land *downward* radiation (ssrd/strd) to replace the net-based approximation.
-The download exists (`wrfhydro/era5l_rad/`), but **no calib5 forcing uses it yet**.
+The download exists (`wrfhydro/era5l_rad/`), but **no PARDIG calibration forcing uses it yet**.
 
 ## How the rain is made (`pardig_forcing.py`)
 
@@ -51,7 +51,7 @@ sbatch -J wrfh_frc_a make_forcing_1725.sh A
 sbatch -J wrfh_frc_b make_forcing_1725.sh B
 # (c) 2025-11-23 01Z .. 2026-11-27 00Z; met copied from forcing/spinup (ERA5-Land to 2026-08) and forcing/bridge
 sbatch make_forcing_2026.sh        # its slice_forcing.py line is calib2-only
-# (d) the calib5 regional rescale: rain_new = rain_old x F_regional / F_band, on copies
+# (d) the regional rescale for the PARDIG calibration: rain_new = rain_old x F_regional / F_band, on copies
 sbatch rescale_job.sh              # -> forcing/pardigreg_1617, pardigreg_1725, pardigreg_2026
 ```
 

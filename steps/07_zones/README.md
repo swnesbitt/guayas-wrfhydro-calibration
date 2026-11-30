@@ -1,7 +1,7 @@
 # Step 07: Parameter zones (upper Daule, then dam → La Capilla)
 
 **Purpose:** WRF-RRI Hydro models the upper Daule (above the dam) and the lower Daule (dam → La Capilla) separately. To
-match that, calib5 calibrates two parameter zones in sequence. Each zone has its own target:
+match that, the PARDIG calibration calibrates two parameter zones in sequence (the RRI calibration uses the whole domain). Each zone has its own target:
 - **Upper zone:** CELEC natural inflow to Daule-Peripa (stage 1, step 10).
 - **Lower zone:** La Capilla, below the dam (stage 2, step 11).
 
@@ -31,7 +31,7 @@ PYTHONNOUSERSITE=1 /data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I zone_
 # seconds to a minute on the login node; zone_upper.npz is 1.3 MB (not in this repo: regenerate it)
 ```
 
-## Lower zone (stage 2; not yet built for calib5)
+## Lower zone (stage 2; not yet built for the PARDIG calibration)
 
 The lower zone is every cell draining to La Capilla's channel cell (Route_Link index 1520), minus the upper zone. It is
 carried to the LSM cells, GW buckets and links the same way. `zone_mask.py` (round 3, v2) builds exactly this.
@@ -41,7 +41,7 @@ python -I zone_mask.py /data/elnino-ec/a/snesbitt/wrfhydro/calib5/domains/base_d
 cp /data/elnino-ec/a/snesbitt/wrfhydro/calib3/zone.npz /data/elnino-ec/a/snesbitt/wrfhydro/calib5/zone_lower.npz
 ```
 
-- **Already built:** `calib3/zone.npz` exists, and the calib5 README says it is the same zone. Copying it is enough.
+- **Already built:** `calib3/zone.npz` exists, and the live PARDIG calibration README says it is the same zone. Copying it is enough.
 - **Before you run `zone_mask.py`:** edit its `OUT=` line, or it overwrites the round-3 file.
 - **History:** v1 of the zone mask matched GW basin indices against link IDs and scattered the zone across the south. Trace with D8, as v2 does.
 - **Size:** about 5,000 km².

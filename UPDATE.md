@@ -1,7 +1,7 @@
 # Keeping this repository current
 
-The live work happens on keeling under `/data/elnino-ec/a/snesbitt/wrfhydro/calib5` and the folders that step READMEs
-name. This repository is a curated copy. To refresh it:
+The live work happens on keeling in the PARDIG and RRI calibration folders ([paths.md](paths.md)) and the folders that
+step READMEs name. This repository is a curated copy. To refresh it:
 
 ## 1. Re-copy scripts and results
 
@@ -21,7 +21,7 @@ What `sync.sh` does and does not do:
 - **Aborts** on forbidden file types (`.nc`, `.parquet`, `.xlsx`, `daily.csv`, `station_ratios.csv`, `celec_*.csv`, logs, binaries) or any file over 5 MB.
 - **Never edits** PROGRESS.md, PLAN.md or any README. Those are written by hand (step 3).
 
-Both `sync.sh` and `tools/*.py` only **read** the live tree. Never run anything that writes into `calib5/` from here.
+Both `sync.sh` and `tools/*.py` only **read** the live tree. Never run anything from here that writes into the live calibration folders.
 While a DDS runs, do not touch its `logs/dds.pid`, its jobs or its `evals/`.
 
 ## 2. Secrets and private-data check (before every commit)
@@ -65,7 +65,7 @@ Template:
 Commit in logical chunks, for example `steps: sync from live tree` and `PROGRESS: stage-1 round 6`. End every commit
 message with the attribution lines the PI asks for, then `git push origin main`.
 
-## Useful live sources
+## Useful live sources (PARDIG calibration)
 
 | What | Live path |
 |---|---|

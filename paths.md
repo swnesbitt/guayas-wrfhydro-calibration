@@ -9,6 +9,8 @@ grep -rnE "/data/(elnino-ec|keeling|NASA|gpm|accp)/" steps/ tools/ sync.sh
 
 ## Roots
 
+The PARDIG calibration lives in `wrfhydro/calib5` and the RRI calibration in `wrfhydro/calib6` on keeling.
+
 | Keeling path | What it is | Change to |
 |---|---|---|
 | `/data/elnino-ec/a/snesbitt/wrfhydro` (`W=`, `H=`, `C5=`, `C=`) | the WRF-Hydro working tree: `domain/`, `forcing/`, `build/`, `src/`, `runs/`, `calib*/`, `logs/` | your work root |
@@ -25,7 +27,7 @@ grep -rnE "/data/(elnino-ec|keeling|NASA|gpm|accp)/" steps/ tools/ sync.sh
 | `/data/elnino-ec/a/snesbitt/wrf_datos/data/*/rri/rri.json` | WRF-RRI Hydro forecast-point list (`make_points_lakes.py`) | a CSV of points (FID, LAT, LON, NAME) |
 | `/data/accp/a/snesbitt/WPS_GEOG/topo_gmted2010_30s` | GMTED2010 (domain planning) | your WPS_GEOG |
 | `/data/gpm/a/snesbitt/{chirps-v3-nwsa,pdirnow-nwsa}.zarr` | CHIRPS and PDIR rain in `spinup_forcing.py` (rain later replaced) | not needed if you build met in `era5` mode |
-| `/data/keeling/a/snesbitt/python/wrf-verif` | verification package (`fit_logistic_factor.py` only) | not needed for calib5 |
+| `/data/keeling/a/snesbitt/python/wrf-verif` | verification package (`fit_logistic_factor.py` only) | not needed for the PARDIG calibration |
 
 ## Software
 

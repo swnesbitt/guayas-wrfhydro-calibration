@@ -1,8 +1,8 @@
-# calib5 plan
+# Calibration plan
 
 Steve Nesbitt, 2026-11-29: *"start over with pardig after round 5"* and *"make sure the approach matches deffi's for
-initializing the model - upper and lower daule basin, reservoir rule, etc."* The design (live: `calib5/DESIGN.md`) was
-approved the same day.
+initializing the model - upper and lower daule basin, reservoir rule, etc."* The design was approved
+the same day (live file `calib5/DESIGN.md`). It became the PARDIG calibration; the RRI calibration was added on 2026-11-30.
 
 ## Goal
 
@@ -12,10 +12,10 @@ Get WRF-Hydro parameters for the Guayas basin that rest on three things:
 - a two-stage, zone-by-zone calibration that matches how WRF-RRI Hydro splits the basin at the Daule-Peripa dam.
 
 Two calibrations run side by side and are compared (Steve, 2026-11-30: *"do 1 and 2 and compare"*):
-- **Option 1 (calib6), WRF-RRI Hydro's own calibration:** January–May 2002 and 2003 against GRDC La Capilla and Vinces, with
-  Deffi's IMERG-corrected-with-CHIRPS rain; validation on the 2017 case.
-- **Option 2 (calib5), PARDIG seasons:** January–May 2019, 2021, 2023 and 2025 on regional gauge-corrected PARDIG;
-  validation on RRI's 2017 season plus 2018, 2020, 2022 and 2024; test 2026.
+- **The RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was):** January–May 2002 and 2003 against GRDC
+  La Capilla and Vinces, with Deffi's IMERG-corrected-with-CHIRPS rain; validation on the 2017 case.
+- **The PARDIG calibration:** January–May 2019, 2021, 2023 and 2025 on regional gauge-corrected PARDIG, upper zone then
+  lower zone; validation on WRF-RRI Hydro's 2017 season plus 2018, 2020, 2022 and 2024; test 2026.
 Both use the same model build, domain, reservoir rule and RRI-style cold start (steps 03–07), and both are validated on 2017,
 the season WRF-RRI Hydro was checked on.
 
@@ -29,12 +29,12 @@ the season WRF-RRI Hydro was checked on.
    spin-up. WRF-RRI Hydro starts dry, with the reservoir at the climatological storage S0_clim and an empty inflow window.
    To compare the models, or to hand forecasts from one to the other, the starts must match.
 3. **The order of the zones.** Earlier rounds calibrated the whole domain on natural inflow, and only then a dam → La Capilla
-   zone on top. calib5 calibrates the upper Daule first on its own target, then the lower Daule with the upper fixed.
+   zone on top. The PARDIG calibration calibrates the upper Daule first on its own target, then the lower Daule with the upper fixed.
    That is the same split as WRF-RRI Hydro's upstream and main models.
 
 ## Steps (see `steps/` for commands)
 
-Steps 1–5 are shared by both options; steps 6–9 are option 2 (calib5); step 10 is option 1 (calib6); step 11 compares them.
+Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibration; item 10 is the RRI calibration; item 11 compares them.
 
 1. **Regional PARDIG factor (step 01).**
    - Station gauge/PARDIG Jan–May ratios come from the QC'd CELEC and INAMHI gauges: 54 stations with at least 365 valid days.
@@ -57,7 +57,7 @@ Steps 1–5 are shared by both options; steps 6–9 are option 2 (calib5); step 
    - **Upper:** the Daule-Peripa catchment, 4,188 km², D8-traced to the reservoir reaches.
    - **Lower:** dam → La Capilla, D8-traced to link 1520, minus the upper zone (about 5,000 km²).
    - Parameters are multiplied only inside a zone.
-6. **Seasons (step 08), option 2 (calib5).** Each season runs 1 Oct → 31 May and is scored 1 Jan – 31 May.
+6. **Seasons (step 08), PARDIG calibration.** Each season runs 1 Oct → 31 May and is scored 1 Jan – 31 May.
    - **Calibration:** 2019, 2021, 2023, 2025.
    - **Validation, RRI's season:** 2017 (cold start 1 Oct 2016). La Capilla on both RRI windows: 1 Jan – 31 May 2017 (WRF-RRI
      Hydro KGE 0.549, the run that set its operational configuration) and 30 Nov 2016 – 30 May 2017 (0.655 in the reports).
@@ -65,7 +65,7 @@ Steps 1–5 are shared by both options; steps 6–9 are option 2 (calib5); step 
    - **Validation, other seasons:** 2018, 2020, 2022, 2024.
    - **Test:** 2026, run 1 Oct 2025 → 15 Nov 2026 and scored 1 Jan – 4 Nov.
    - *History: a 2017-only calibration (iteration 0 only) is archived in `calib5/archive_2017only_20261130/`; it was dropped
-     when the RRI calibration turned out to be 2002–2003, not 2017.*
+     when WRF-RRI Hydro's calibration turned out to be 2002–2003, not 2017.*
 7. **Smoke test (step 09).** Run 2017 with the defaults to prove the setup before spending the DDS budget.
 8. **Stage 1, upper zone (step 10).**
    - DDS on 10 multipliers (refkdt, slope, bexp, smcmax, dksat, ovrough, retdep, mann, zmax, coeff).
@@ -77,19 +77,19 @@ Steps 1–5 are shared by both options; steps 6–9 are option 2 (calib5); step 
 9. **Stage 2, lower zone (step 11).**
    - Same algorithm and the same four seasons, with the upper zone fixed at the stage-1 best.
    - Target: **La Capilla** (CELEC `Q_lacapilla`, frxst link 1520).
-10. **Option 1, RRI's calibration (step 12, calib6).**
+10. **The RRI calibration (step 12).**
     - Seasons: cold start 1 Oct 2001 (scored 1 Jan – 31 May 2002) and 1 Oct 2002 (scored 1 Jan – 31 May 2003), same dry start and reservoir.
     - Rain: Deffi's IMERG corrected with CHIRPS, regridded to the WRF-Hydro grid; ERA5-Land for the other variables.
     - Targets: GRDC daily discharge at La Capilla (3844400) and Vinces (3844450); objective the mean of 1 − KGE over the four
       station-years, as in her wave calibration. CELEC data do not exist before 2013, so there is no inflow target.
     - Parameters: the same 10 multipliers over the whole domain (her calibration is not split by zone).
     - DDS about 10 rounds × 3 candidates × 2 seasons, at most 6 jobs at once.
-11. **Validation, test, comparison (step 13).** For the best set of each option:
+11. **Validation, test, comparison (step 13).** For the best set of each calibration:
     - 2017 La Capilla on both RRI windows and 2017 natural inflow, next to WRF-RRI Hydro (0.549 and 0.655);
     - 2002/2003 at GRDC La Capilla and Vinces, next to WRF-RRI Hydro's calibration scores;
     - Score natural inflow, La Capilla, reservoir level and release on 2018–2025 and on 2026.
-    - Compare with the RRI hindcast for 2018–2025, and with the round-5 parameters now in operations.
-    - Switching operations to calib5 is a separate decision.
+    - Compare with the RRI hindcast for 2018–2025, and with the parameters now in operations (round 5).
+    - Switching operations to either calibration is a separate decision.
 
 ## WRF-RRI Hydro reference setup (what "match Deffi's" means)
 
@@ -149,14 +149,14 @@ and from the RRI hindcast design (`rri/hindcast/README.md`, `code/ops_run_hc.py`
    - The model does not represent withdrawals, so simulated La Capilla can run up to about 60 m³/s high.
    - **Decision needed for stage 2:** score La Capilla directly (what WRF-RRI Hydro does, and what the design names), or
      score local flow with a fitted withdrawal.
-3. **Vinces observations end in 2005.** GRDC Vinces (on keeling, in Deffi's project) covers 1964–2005, so option 1 can use
-   it and option 2 cannot. Recent Vinces data would have to come from INAMHI through the Prefectura.
+3. **Vinces observations end in 2005.** GRDC Vinces (on keeling, in Deffi's project) covers 1964–2005, so the RRI calibration
+   can use it and the PARDIG calibration cannot. Recent Vinces data would have to come from INAMHI through the Prefectura.
 4. **Radiation.** The forcing still estimates SWDOWN and LWDOWN from ERA5-Land *net* radiation. The downward fields have
    been downloaded but are not wired in. Changing them would mean redoing the calibration.
 5. **Regional factor provenance.** The script that made `pardig_factor.npz` was not saved. `regional_factor.py` reconstructs it
    to within 3 % (step 01). If the factor is ever refit, regenerate it with the script and record the version used.
-6. **Rain consistency in option 1.** Option 1 calibrates on Deffi's satellite rain but forecasts and validates on PARDIG.
-   Parameters fitted to one rain product may not carry to another; the comparison with option 2 measures that.
+6. **Rain consistency in the RRI calibration.** It calibrates on Deffi's satellite rain but forecasts and validates on PARDIG.
+   Parameters fitted to one rain product may not carry to another; the comparison with the PARDIG calibration measures that.
    The 2002–2003 runs also apply the 2013–2022 reservoir rule, as WRF-RRI Hydro did.
 7. **Interannual variation in PARDIG bias.** Gauge/PARDIG at the CELEC gauges ranges from 1.24 to 1.57 by year, but the
    factor is a single field for all years. A per-year or per-season factor is possible. It is not planned, because it

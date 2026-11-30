@@ -1,18 +1,18 @@
-# Progress log: calib5 (option 2) and calib6 (option 1)
+# Progress log: the RRI calibration and the PARDIG calibration
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
 ## Current status (2026-11-30 02:35Z)
 
-- **Option 2, calib5 stage 1 (upper Daule, natural inflow), seasons 2019/2021/2023/2025: RUNNING.**
+- **PARDIG calibration, stage 1 (upper Daule, natural inflow), seasons 2019/2021/2023/2025: RUNNING.**
   Launched 02:31Z as `dds_launch5.sh 10 3` (10 rounds × 3 candidates × 4 seasons, at most 12 jobs). Iteration 0 is the
   defaults and the round-2 best. Expected: about 7–9 h.
-- **Option 1, calib6 (WRF-RRI Hydro's calibration: Jan–May 2002 and 2003, GRDC La Capilla and Vinces, Deffi's rain): BEING BUILT.**
+- **RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was: Jan–May 2002 and 2003, GRDC La Capilla and Vinces, Deffi's rain): BEING BUILT.**
   Forcing for Oct 2001 – May 2003, the Vinces output point and a 2002 smoke test come first; then DDS (at most 6 jobs).
-- **Stage 2** (option 2, lower zone, La Capilla) and the **comparison** (step 13): not started.
-- **Operations:** still on the round-5 parameters.
+- **Stage 2** (PARDIG calibration, lower zone, La Capilla) and the **comparison** (step 13): not started.
+- **Operations:** still on the parameters now in operations (round 5).
 
-## 2026-11-30 ~02:30Z: two calibrations, compared (options 1 and 2)
+## 2026-11-30 ~02:30Z: two calibrations, compared (RRI and PARDIG)
 
 **Finding.** WRF-RRI Hydro was *not* calibrated on 2017. Its parameter set `w4_c09` comes from a wave calibration on
 January–May 2002 and 2003 against GRDC La Capilla and Vinces (KGE 0.756/0.665 La Capilla, 0.798/0.625 Vinces), with IMERG
@@ -20,12 +20,12 @@ rain corrected with CHIRPS. The 2017 case (scored 1 Jan – 31 May 2017 against 
 operational configuration and serves as its validation. The GRDC Vinces series ends in 2005.
 
 **Decision.** Steve: *"do 1 and 2 and compare"*.
-- **Option 1 (calib6):** calibrate exactly as WRF-RRI Hydro: 2002 and 2003, GRDC La Capilla + Vinces, Deffi's rain; validate on 2017.
-- **Option 2 (calib5):** calibrate on PARDIG seasons 2019, 2021, 2023, 2025; validate on 2017 and 2018, 2020, 2022, 2024; test 2026.
+- **RRI calibration:** calibrate WRF-Hydro exactly as WRF-RRI Hydro was: 2002 and 2003, GRDC La Capilla + Vinces, Deffi's rain; validate on 2017.
+- **PARDIG calibration:** calibrate on PARDIG seasons 2019, 2021, 2023, 2025; validate on 2017 and 2018, 2020, 2022, 2024; test 2026.
 
 **How it was done.**
-- The 2017-only calib5 run (iteration 0 only, launched ~02:00Z) was stopped and archived in `calib5/archive_2017only_20261130/`.
-- `years5.json` roles changed; `MAXJOBS` lowered to 12 so calib6 can run alongside.
+- The 2017-only PARDIG run (iteration 0 only, launched ~02:00Z) was stopped and archived in `calib5/archive_2017only_20261130/`.
+- `years5.json` roles changed; `MAXJOBS` lowered to 12 so the RRI calibration can run alongside.
 
 ## 2026-11-30 ~02:00Z: calibration and validation changed to match WRF-RRI Hydro
 
@@ -66,7 +66,7 @@ Job 1243340 used the uncalibrated `domains/base_dry`, the dry cold start, the S0
 
 **Reading:** the volume is right, the variability is too high and the peaks are too small.
 
-## 2026-11-29 ~22:50Z: calib5 stage 1 built (steps 06–08)
+## 2026-11-29 ~22:50Z: stage 1 of the PARDIG calibration built (steps 06–08)
 
 - **`domains/base_dry`:** SMOIS set to the wilting point on 8,267 soil cells. Before, the profile was 0.20/0.21/0.25/0.27; after, the mean is 0.0946 (range 0.047–0.138).
 - **`zone_upper.npz`:**
@@ -103,8 +103,8 @@ Job 1243340 used the uncalibrated `domains/base_dry`, the dry cold start, the S0
 - **CELEC gauge / raw PARDIG after QC:** 1.363 overall and 1.325 Jan–May. By year it ranges from 1.24 to 1.57 (2016–2026). INAMHI is 1.19.
 - **Conclusion:** band-scaled PARDIG (×1.18 in the lowlands) is still about 13 % dry inland. That is the reason for the regional factor.
 
-## Before calib5 (context only)
+## Before these calibrations (context only)
 
 - **Build and domain:** WRF-Hydro v5.4.0 plus the rule reservoir (`v5.4.0-spatial-rri2`), and the domain, were built 2026-11-27/28 (steps 03–05).
 - **Rule check:** the port matches RRI's daily loop over 5,068 CELEC days to within 2 × 10⁻⁴ m³/s and 9 × 10⁻⁶ m.
-- **Operations:** run the round-5 parameters.
+- **Operations:** run the round-5 parameters (now in operations).

@@ -1,10 +1,10 @@
 # Step 06: Cold start matched to WRF-RRI Hydro
 
-**Purpose:** calib5 starts every season the way Deffi Putri's WRF-RRI Hydro starts its 2017 calibration case
+**Purpose:** both calibrations start every season the way Deffi Putri's WRF-RRI Hydro starts its 2017 case
 (`RRI_2017_case/config.json`, `reservoir_v2`) and its hindcast (`rri/hindcast/code/ops_run_hc.py`). The point is that
 calibrated parameters do not absorb a different initial state, and the two models can be compared like for like.
 
-| Item | WRF-RRI Hydro (reference) | calib5 (WRF-Hydro) |
+| Item | WRF-RRI Hydro (reference) | WRF-Hydro (both calibrations) |
 |---|---|---|
 | Start date | 1 October (2016-10-01 for the 2017 case) | 1 October of year Y−1, 01Z, every season |
 | Soils | dry | SMOIS = wilting point (`soil_properties.nc` smcwlt), per cell and per layer, on 8,267 soil cells; SH2O = SMOIS (HRLDAS cold start) |
@@ -22,7 +22,7 @@ The RRI settings come from `config.json`:
 
 ## Scripts
 
-**`make_base_domain.py`** builds `calib5/domains/base_dry` from `domain/DOMAIN`. It hard-links every file except
+**`make_base_domain.py`** builds `domains/base_dry` (in the PARDIG calibration folder) from `domain/DOMAIN`. It hard-links every file except
 `wrfinput.nc`, which it copies and dries. The parameters stay uncalibrated:
 
 | Parameter | Default |
