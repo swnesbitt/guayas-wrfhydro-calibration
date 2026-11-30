@@ -69,7 +69,9 @@ Same rescaling, new factor file (step 01, section 5b), new output folders; the o
 ```
 sbatch rescale22_job.sh        # PARDIG_FACTOR=.../pardig_factor_logistic22.npz; rescale_forcing22.py -> forcing/pardigreg22_{1617,1725,2026}
 ```
-Job 1243998 (node, 16 tasks). Stage 1 of the PARDIG calibration (upper Daule, < 500 m) continues on `pardigreg_*`;
+Job 1243998 (node, 16 tasks, 5 h limit) wrote 2016–17 and most of 2017–25, then hit its time limit at 02:56Z on 30 Nov
+(186 files short for 2017–25, 2026 not started). `rescale22_job.sh` now has an 8 h limit; the resubmission, job 1244724
+(~11:00Z), resumes by skipping files already written and finished in 38 s with 12,399 / 74,329 / 8,880 files. Stage 1 of the PARDIG calibration (upper Daule, < 500 m) continues on `pardigreg_*`;
 stage 2 and the validation runs use `pardigreg22_*`.
 
 ## Slurm resources and runtime

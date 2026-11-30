@@ -12,7 +12,8 @@
 #        scancel the wrfh_cal5L_* jobs)
 set -u
 C=/data/elnino-ec/a/snesbitt/wrfhydro/calib5; F=/data/elnino-ec/a/snesbitt/wrfhydro/forcing
-N_ITER=10; K=3; FJOB=1243998; LOG=$C/logs/after_stage1.log
+# 2026-11-30: FJOB changed 1243998 -> 1244724 (the first rebuild hit its 5 h limit; resubmitted with 8 h)
+N_ITER=10; K=3; FJOB=1244724; LOG=$C/logs/after_stage1.log
 PY="/data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I"; export PYTHONNOUSERSITE=1
 for v in $(env | grep -o '^SLURM_[A-Z_]*'); do unset $v; done
 log() { echo "$(date -u '+%Y-%m-%d %H:%M:%SZ') $*" >> $LOG; }

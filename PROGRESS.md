@@ -2,23 +2,98 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 05:00Z)
+## Current status (2026-11-30 12:15Z)
 
-**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): RUNNING, iteration 3 of 10.**
-- Objective (lower is better): defaults 0.433; round-2 best 0.291 (current best); iteration 2 candidates 0.314, 0.302, 0.310.
-- Continues on the original `pardigreg_*` forcing (below 500 m the new factor differs by under 1 %). Expected to end ~12Z.
+**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): COMPLETE at 11:50Z.**
+- Objective (lower is better): defaults 0.433 → best 0.242 (`it010_0`, the last iteration). Mean natural-inflow KGE of the
+  best set 0.798 (defaults 0.636).
 
-**PARDIG calibration, stage 2 (lower Daule, La Capilla): BUILT, starts automatically** when stage 1 and the
-`pardigreg22_*` forcing are both finished (step 11). Expected start ~13Z, ~10 h.
+**PARDIG calibration, stage 2 (lower Daule, La Capilla): STARTING.** The ×2.2 forcing finished (job 1244724), the
+watcher built `domains/upper_best` and submitted the smoke season (job 1244838, 11:54Z). The DDS (`dds_launch5_lower.sh 10 3`)
+launches automatically once the smoke season scores; expected ~12:35Z, then ~10 h.
 
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING.**
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING, iteration 9 of 10.**
+- Objective: defaults 0.938 → best 0.713 (`it006_2`, unchanged in iterations 7 and 8). Expected to end ~13Z.
 
-**PARDIG factor rebuilt with the ×2.2 logistic (step 01 §5b, step 02).** Forcing job 1243998 running (2016–17 done,
-2017–25 nearly done). Stage 2 and the validation runs use `pardigreg22_*`.
+**PARDIG factor ×2.2 logistic:** forcing `pardigreg22_*` complete (12,399 / 74,329 / 8,880 files).
 
-**Next:** stage 2 runs by itself; then validation (2017, 2018/2020/2022/2024, 2026 test) and the comparison (step 13).
+**Next:** stage 2 runs by itself; when both calibrations are done, validation (2017, 2018/2020/2022/2024, 2026 test) and
+the comparison (step 13).
 
 **Operations:** unchanged (round 5; the tablero uses WRF-RRI Hydro).
+
+## 2026-11-30 11:50Z: stage 1 of the PARDIG calibration finished; stage 2 smoke season running
+
+- **What:** the stage-1 DDS (10 rounds × 3 candidates × 4 seasons after iteration 0; 128 season jobs, none failed) ended
+  at 11:50Z. The watcher `after_stage1.sh` confirmed iterations 0–10 complete, built `domains/upper_best` (zone ratios
+  checked: refkdt 1.1654, Coeff 0.0956 inside, no change outside) and wrote `best_params.json`, then submitted the stage-2
+  smoke season (2019, lower zone at defaults on upper_best, `pardigreg22_*`), job 1244838 at 11:54Z.
+- **Best objective by iteration:**
+
+  | Iteration | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Best so far | 0.291 | 0.291 | 0.291 | 0.291 | 0.289 | 0.280 | 0.276 | 0.276 | 0.247 | 0.243 | **0.242** |
+
+  Iteration 0's best was `it000_c2best` (defaults 0.433). Most of the late gain came from a lower ovrough (1.22 → 0.45 → 0.28).
+- **Result** (best set `it010_0`, natural inflow to Daule-Peripa, defaults in brackets):
+
+  | Target | Period | KGE | r | β | γ | NSE | Objective |
+  |---|---|---|---|---|---|---|---|
+  | Natural inflow | 1 Jan – 31 May 2019 | 0.740 (0.523) | 0.782 | 0.936 | 1.126 | 0.529 | 0.360 (0.634) |
+  | Natural inflow | 1 Jan – 31 May 2021 | 0.827 (0.650) | 0.866 | 0.922 | 1.078 | 0.725 | 0.222 (0.427) |
+  | Natural inflow | 1 Jan – 31 May 2023 | 0.784 (0.599) | 0.896 | 0.991 | 1.188 | 0.722 | 0.220 (0.410) |
+  | Natural inflow | 1 Jan – 31 May 2025 | 0.842 (0.771) | 0.894 | 1.101 | 1.060 | 0.709 | 0.165 (0.261) |
+  | **Mean** | | **0.798** (0.636) | | | | | **0.242** (0.433) |
+
+  Variability is still a little high (γ 1.06–1.19, was 1.14–1.34) and 2019/2021 are 6–8 % low on volume.
+- **Final best parameters** (multipliers, upper zone): refkdt 1.165, slope 4.18, bexp 0.724, smcmax 0.813, dksat 0.386,
+  ovrough 0.275, retdep 0.548, mann 0.638, zmax 3.00, coeff 0.0956.
+- **Runtime / resources:** 02:31–11:50Z (~9.3 h), rounds of 12 jobs × ~36 min, 20 ranks, 48 GB, ~55 min per round.
+- **Next:** if the smoke season scores La Capilla, the watcher runs `dds_launch5_lower.sh 10 3` (~12:35Z, ~10 h);
+  progress in `calib5/dds2_log.csv` and `logs/dds2.log`.
+- **Files:** `calib5/best_params.json`, `calib5/domains/upper_best`, `calib5/evals2/smoke_default`; scores in
+  `results/calib5_*.csv`, hydrographs in `results/hydrographs/pardig/`.
+
+## 2026-11-30 02:56–11:05Z: ×2.2 forcing rebuild timed out, resubmitted and finished
+
+- **Failure:** forcing job 1243998 hit its 5-hour limit at 02:56Z. It had written `pardigreg22_1617` (12,399 files) and
+  74,143 of 74,329 files of `pardigreg22_1725` (186 short) and had not started 2026.
+- **Watcher stop:** `after_stage1.sh` noticed the TIMEOUT at 08:57Z, found the file check failed (12,399 / 74,143 / 0) and
+  stopped without launching anything, as designed. Stage 1 was unaffected (it runs on `pardigreg_*`).
+- **Fix (~11:00Z):** `rescale22_job.sh` limit raised to 8 h and resubmitted as job 1244724; it resumes by skipping files
+  already written. The watcher was restarted at 11:00Z pointed at job 1244724 (`FJOB` in `after_stage1.sh`; backup
+  `after_stage1.sh.bak.20261130-fjob`).
+- **Result:** job 1244724 COMPLETED in 38 s (11:00:23–11:01:01Z) and wrote the 186 missing 2017–25 files and all 8,880
+  2026 files. The watcher confirmed 12,399 / 74,329 / 8,880 files at 11:05Z.
+- **Files:** `steps/02_forcing/rescale22_job.sh` and `steps/11_pardig_stage2_lower/after_stage1.sh` re-synced.
+
+## 2026-11-30 ~12:00Z: RRI calibration, iterations 1–8
+
+- **What:** the DDS (`dds6.py 10 3`, started 02:55Z) has finished iterations 0–8; iteration 9 (jobs 1244761–1244766) is
+  running. No season failed. `it008_0` scored badly (objective 1.240), a poor candidate, not a failure.
+- **Best objective by iteration** (1 − (0.7 min + 0.3 mean) of the four KGEs):
+
+  | Iteration | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Best so far | 0.938 | 0.754 | 0.754 | 0.754 | 0.754 | 0.748 | **0.713** | 0.713 | 0.713 |
+
+  `it007_0` (0.71324) nearly tied the best; `it000_c2best` (the round-2 set) was poor here (1.615).
+- **Result** (best set `it006_2`, GRDC, defaults in brackets):
+
+  | Target | Period | KGE | r | α | β |
+  |---|---|---|---|---|---|
+  | La Capilla | 1 Jan – 31 May 2002 | 0.633 (0.434) | 0.735 | 1.150 | 0.796 |
+  | Vinces | 1 Jan – 31 May 2002 | 0.423 (0.209) | 0.847 | 1.556 | 0.977 |
+  | La Capilla | 1 Jan – 31 May 2003 | 0.238 (0.192) | 0.328 | 0.765 | 0.727 |
+  | Vinces | 1 Jan – 31 May 2003 | 0.311 (−0.001) | 0.757 | 1.638 | 0.912 |
+
+  Min KGE 0.238, mean 0.401 (WRF-RRI Hydro's `w4_c09`: 0.756/0.665 La Capilla, 0.798/0.625 Vinces). La Capilla 2003 is
+  the limiting score (r 0.33, about 27 % low on volume); Vinces is too variable in both years (α 1.56–1.64).
+- **Best parameters so far** (multipliers, whole domain): refkdt 1.262, slope 8.84, bexp 0.951, smcmax 0.936, dksat 0.943,
+  ovrough 0.285, retdep 0.441, mann 1.518, zmax 1.963, coeff 0.860; `res_f0` fixed 0.3098.
+- **Runtime / resources:** 6 season jobs per round, ~34 min each (20 ranks, 48 GB, h20); ~45–60 min per round with production gating.
+- **Next:** iterations 9–10 (expected end ~13Z); then `compare.py submit` once stage 2 of the PARDIG calibration is done.
+- **Files:** `calib6/dds_log.csv`, `calib6/best_params.json`, `calib6/logs/dds.log`; hydrographs in `results/hydrographs/rri/`.
 
 ## 2026-11-30 05:00Z: stage 2 of the PARDIG calibration built, auto-start armed
 

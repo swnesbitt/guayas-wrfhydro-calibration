@@ -55,7 +55,7 @@ other and with WRF-RRI Hydro (Steve Nesbitt, 2026-11-30: *"do 1 and 2 and compar
 | Targets | GRDC La Capilla and Vinces | CELEC natural inflow (stage 1, upper zone), then La Capilla (stage 2, lower zone) |
 | Parameters | 10 multipliers, whole domain | 10 multipliers per zone, upper then lower |
 | Validation | 2017 (WRF-RRI Hydro's validation case) | 2017, plus 2018, 2020, 2022, 2024; test 2026 |
-| Status | being built | running |
+| Status | running (DDS iteration 9 of 10) | stage 1 done; stage 2 starting |
 
 ## Steps
 
@@ -77,14 +77,14 @@ other and with WRF-RRI Hydro (Steve Nesbitt, 2026-11-30: *"do 1 and 2 and compar
 |---|---|---|---|
 | 08 | [`08_pardig_seasons_and_scoring`](steps/08_pardig_seasons_and_scoring/) | `years5.json` (calibrate 2019/21/23/25; validate 2017 + 2018/20/22/24; test 2026), `score5.py`, `run_season5.sh` | n/a |
 | 09 | [`09_pardig_smoke_test`](steps/09_pardig_smoke_test/) | 2017 season, defaults: KGE 0.566, objective 0.504 | 36 min |
-| 10 | [`10_pardig_stage1_upper`](steps/10_pardig_stage1_upper/) | DDS in the upper zone on natural inflow; 10 rounds × 3 candidates × 4 seasons (**running**) | ~7–9 h |
-| 11 | [`11_pardig_stage2_lower`](steps/11_pardig_stage2_lower/) | DDS in the lower zone on La Capilla, same seasons (**planned**) | ~7–9 h |
+| 10 | [`10_pardig_stage1_upper`](steps/10_pardig_stage1_upper/) | DDS in the upper zone on natural inflow; 10 rounds × 3 candidates × 4 seasons (**done**, objective 0.242) | ~9 h |
+| 11 | [`11_pardig_stage2_lower`](steps/11_pardig_stage2_lower/) | DDS in the lower zone on La Capilla, same seasons (**starting**: smoke season running) | ~10 h |
 
 **RRI calibration**
 
 | Step | Folder | What it produces | Time |
 |---|---|---|---|
-| 12 | [`12_rri_calibration`](steps/12_rri_calibration/) | forcing Oct 2001 – May 2003 with Deffi's rain, Vinces output point, smoke test, DDS on GRDC La Capilla + Vinces (**being built**) | ~6–8 h |
+| 12 | [`12_rri_calibration`](steps/12_rri_calibration/) | forcing Oct 2001 – May 2003 with Deffi's rain, Vinces output point, smoke test, DDS on GRDC La Capilla + Vinces (**running**) | ~11 h |
 
 **Comparison**
 

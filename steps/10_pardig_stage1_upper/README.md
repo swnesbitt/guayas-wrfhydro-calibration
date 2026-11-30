@@ -4,7 +4,8 @@
 Daule-Peripa over the **PARDIG seasons 2019, 2021, 2023 and 2025** (cold start 1 Oct, scored 1 Jan – 31 May; step 08).
 2017, WRF-RRI Hydro's validation season, is kept out of sample. Outside the zone, every parameter stays at the uncalibrated defaults.
 
-**Status:** relaunched in this form on 2026-11-30 at 02:31 UTC. See [PROGRESS.md](../../PROGRESS.md).
+**Status:** COMPLETE. Relaunched in this form on 2026-11-30 at 02:31 UTC; finished at 11:50 UTC. Best set `it010_0`,
+objective 0.242 (defaults 0.433); `best_params.json` written for stage 2. See [PROGRESS.md](../../PROGRESS.md).
 
 ## Algorithm (`dds5.py`)
 
@@ -46,7 +47,7 @@ The calibration shares the `node` partition with the operational Ecuador forecas
 1. A season is submitted only while no production job of snesbitt's is **pending** on `node`.
    - Production means `rri_ec`, `rri_post`, `mpas_post`, `mpasvec`, `mpas_clean`, `wrfdatos`, `tablero`, `ensview`, `veccycle` and any `*_pre_ec2` job.
    - Jobs held by `Dependency` or `BeginTime` do not count.
-2. At most 15 `wrfh_cal5_*` jobs exist at once, which is more than one round of 8.
+2. At most 12 `wrfh_cal5*` jobs exist at once (`MAXJOBS = 12`, shared with stage 2), which is one round of 3 × 4.
 3. Nested `sbatch` calls strip every `SLURM_*` variable. Leaked memory variables break Intel MPI.
 4. It never uses the `elnino-ec` partition, never touches Argentina jobs and never cancels other jobs.
 
@@ -69,8 +70,8 @@ squeue -u $USER -h -o '%i %j' | awk '$2 ~ /^wrfh_cal5_/ {print $1}' | xargs -r s
 ## Runtime
 
 - **Per season job:** 34–41 min (2017 alone: about 36 min).
-- **Per round:** 8 jobs that normally start together, so about 40 min.
-- **Whole stage:** about 8–9 h for the 12 rounds after iteration 0, more if production is busy.
+- **Per round:** 12 jobs (3 candidates × 4 seasons) that normally start together, so about 55 min.
+- **Whole stage:** the 10 rounds after iteration 0 took about 9.3 h (02:31–11:50 UTC, 30 Nov 2026), more if production is busy.
 - **Driver:** the driver itself is a single sleeping Python process.
 
 *An earlier five-season version (5 seasons per evaluation, 3 candidates per round, iterations 0–2) ran 29–30 Nov 2026.

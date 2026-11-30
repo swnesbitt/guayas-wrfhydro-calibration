@@ -1,4 +1,4 @@
-# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (BUILT 2026-11-30; starts automatically after stage 1)
+# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (STARTING 2026-11-30: smoke season running, DDS launches after it)
 
 **Purpose:** with the upper-zone parameters fixed at the stage-1 best, calibrate the lower zone against La Capilla.
 In WRF-RRI Hydro's setup this is the main model, which receives the dam release as its boundary.
@@ -48,6 +48,10 @@ Read-only on the stage-1 runs (old `pardigreg_*` forcing, lower zone at defaults
 2. Builds `domains/upper_best` and `best_params.json`.
 3. Runs a smoke season (2019, lower defaults on upper_best, `pardigreg22_*`) and checks that La Capilla scores.
 4. Runs `dds_launch5_lower.sh 10 3`.
+
+*2026-11-30:* the first watcher stopped at 08:57Z because forcing job 1243998 timed out; it was restarted at 11:00Z
+watching the resubmission, job 1244724 (`FJOB` in `after_stage1.sh`). Stage 1 and the forcing were both complete at
+11:50Z; `upper_best` was built and the smoke season (job 1244838) was submitted at 11:54Z.
 
 Any failure is logged and it stops without launching. Stop it with `kill $(cat logs/after_stage1.pid)`; once stage 2 has
 started, `kill $(cat logs/dds2.pid)` and `scancel` the `wrfh_cal5L_*` jobs.

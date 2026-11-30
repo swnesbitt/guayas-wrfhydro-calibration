@@ -2,7 +2,7 @@
 #SBATCH -J wrfh_c5frc22
 #SBATCH -p node
 #SBATCH -A snesbitt-group
-#SBATCH -N 1 -n 16 --mem=32G -t 05:00:00
+#SBATCH -N 1 -n 16 --mem=32G -t 08:00:00
 #SBATCH -o /data/elnino-ec/a/snesbitt/wrfhydro/calib5/logs/rescale22-%j.out
 F=/data/elnino-ec/a/snesbitt/wrfhydro/forcing; export PYTHONNOUSERSITE=1
 export PARDIG_FACTOR=/data/elnino-ec/a/snesbitt/wrfhydro/calib5/pardig_factor_logistic22.npz
