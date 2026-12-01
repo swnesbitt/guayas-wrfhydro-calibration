@@ -98,7 +98,8 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
 12. **Dam release rule (added 2026-12-01).** Validation showed that with the dam on its rule every calibration and
     WRF-RRI Hydro tie at about 0.45 KGE at La Capilla, while the observed release lifts the PARDIG calibration to 0.55
     (validation) and 0.87 (2026 test). The rule is the bottleneck. Next: re-fit the release rule to CELEC 2013–2026
-    (`calib5/dam_refit/`, offline, in progress) or use forecast-informed releases, then validate the stage-2 best with
+    (`calib5/dam_refit/`; done offline 2026-12-01: flood_v4, a monthly target level with a weak level
+    response, estimated La Capilla validation KGE 0.40 → 0.45; to be confirmed in WRF-Hydro with an rri4 build) or use forecast-informed releases, then validate the stage-2 best with
     the new rule. Round 5 stays in operations until then.
 
 ## WRF-RRI Hydro reference setup (what "match Deffi's" means)

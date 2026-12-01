@@ -2,7 +2,7 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-01 12:20Z)
+## Current status (2026-12-01 13:15Z)
 
 **PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
 observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
@@ -15,12 +15,47 @@ dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule
 **RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): COMPLETE (2026-11-30 12:52Z).** Objective
 0.938 → 0.695 (`it010_0`).
 
-**Dam-rule refit: IN PROGRESS** (started ~11:50Z, offline, `calib5/dam_refit/`; no results yet).
+**Dam-rule refit: DONE OFFLINE (12:19Z), not yet run in WRF-Hydro.** The rule fails at the seasonal scale. A refit with a
+monthly target level (flood_v4, weak response k = 20) is estimated to raise La Capilla validation KGE from 0.40 to 0.45.
 
 **Operations:** unchanged, round 5 (`wrfhydro/ops`). The 00Z 1 Dec cycle ran 10/10 members.
 
-**Next:** finish the dam-rule refit, then validate `it010_0` with the new rule. `it010_0` is the candidate parameter set;
+**Next (proposed, not run):** build a v4 rule module on a copy of the source tree and rerun the 10 validation seasons with
+the refit rule (~1 h). `it010_0` is the candidate parameter set;
 switching operations is Steve's decision.
+
+## 2026-12-01 12:19Z: offline refit of the Daule-Peripa release rule
+
+- **What:** step 1 of the dam plan, offline only (`calib5/dam_refit/`). Nothing was installed: round 5, flood_v3, the
+  ops domains and the rri2/rri3 builds are untouched. A numba mirror of `module_rule_reservoir.F90` (`rule_mirror.py`)
+  matches the compiled Fortran to 2 × 10⁻⁴ m³/s and 9 × 10⁻⁶ m. Fits are differential evolution with leave-one-year-out
+  over 14 water years (2013–2026), Slurm jobs 1247812, 1247822, 1247830 on `node`, ~5–15 min each.
+- **Diagnosis:** the current rule fails at the **seasonal** scale. It releases 70–80 m³/s too little in Nov–Jan, so the
+  reservoir enters the wet season ~2.7 m too high, then spills when CELEC did not (2018, 2020, 2022, 2024) and releases an
+  April flood pulse. Day-to-day dispatch is only ~7–12 % of the release variance (the weekly cycle < 1 %).
+- **Proposed rule, flood_v4:** a monthly target level plus a linear response to the departure from it
+  (`target_level`, `level_response`; k = 0 is flood_v3 exactly).
+- **Result** (held-out, means over 14 seasons, Jan–May, observed inflow):
+
+  | Rule | Release KGE | Level RMSE (m) | Spill hit rate |
+  |---|---|---|---|
+  | current flood_v3 | 0.25 | 2.11 | 0.46 |
+  | flood_v3 form, refit | 0.30 | 1.79 | 0.73 |
+  | **flood_v4, k = 20 (recommended)** | **0.34** | **1.43** | 0.67 |
+  | flood_v4, k = 142 | 0.55 | 1.01 | 0.86 |
+
+  **La Capilla Jan–May KGE, estimated** with the PARDIG calibration's model inflow (routing the new release onto the
+  existing rule runs; not a WRF-Hydro run): current 0.47 → **k = 20: 0.53** (all 10 seasons), validation mean
+  0.40 → **0.45**, 2026 test 0.55 → 0.64; observed release 0.62 / 0.55 / 0.87. k = 20 is better or equal in 8 of 10
+  seasons (worse in 2018 −0.03, 2022 −0.11). The strong k = 142 rule fails with model inflow (0.45), because WRF-Hydro's
+  natural inflow arrives late (Feb inflow 30–60 % of observed, Apr–May too high).
+- **2017:** the observed-release run scored lower than the rule run (0.48 vs 0.64) because of compensating errors. The model
+  misses the February 2017 flood, then the model reservoir reaches capacity under CELEC's release and spills for 40 days.
+- **Next (proposed, not run):** apply the v4 module to a *copy* of the source tree, build `v5.4.0-spatial-rri4`, check the
+  no-key bit-identity, rerun the 10 validation seasons with `reservoir_rule_refit.txt` (and `_k142`), and score with
+  `analyze.py`. **Gate for operations:** validation-mean KGE beats 0.40 by ≥ 0.04 and 2018/2022 lose ≤ 0.05.
+- **Files:** `calib5/dam_refit/RESULTS.md`, `reservoir_rule_refit.txt`, `fortran_check/module_rule_reservoir_v4.F90`.
+  The scripts are not copied here yet; the tables and `eval_series.pkl` stay on keeling (CELEC series).
 
 ## 2026-12-01 ~12Z: validation of the PARDIG calibration; the dam rule is the bottleneck; dam-rule refit started
 
@@ -58,8 +93,7 @@ switching operations is Steve's decision.
   5. Vinces cannot be scored after 2005 (no GRDC data on keeling).
 - **Implication** (RESULTS.md): the next gain is in reservoir operation. Re-fit the release rule to CELEC 2013–2026 (or use
   forecast-informed releases). Round 5 stays in operations; `it010_0` is the candidate set once a better rule is tested.
-- **Dam-rule refit:** started ~11:50Z offline in `calib5/dam_refit/` (a Python mirror of the Fortran rule; fit jobs
-  running). No RESULTS.md yet: **in progress**.
+- **Dam-rule refit:** started ~11:50Z offline in `calib5/dam_refit/`; finished 12:19Z (entry above).
 - **Figures:** `steps/13_comparison/validation_dds3/kge_bars.png`, `lacapilla_2017_2026.png`.
 - **Files:** `calib5/validation_dds3/` (`validate.py`, `analyze.py`, `years5_val.json`, RESULTS.md). The tables
   `table_lacapilla.csv` and `summary_by_role.csv` stay on keeling: they hold observed means and maxima.
