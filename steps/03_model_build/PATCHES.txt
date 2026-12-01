@@ -18,3 +18,13 @@
             (2026112700/2026112800 gfs-argacm2, 2026112700 ifs-arg) from RRI's state: max |release diff| 2e-5 m3/s,
             |level diff| 4e-6 m (calib2/rule_start/seeding_check.json).  State from calib2/rri_start.py, applied by
             calib2/make_warm_rri.py.  Build: build/v5.4.0-spatial-rri2 (build/build_rri2.sh); v5.4.0-spatial-rri unchanged.
+2026-11-30: module_rule_reservoir.F90 (backup .pre-relseries-20261130): optional rule-file key `release_series n Q1 .. Qn`
+            = prescribed Daule-Peripa release (m3/s) for model UTC days 1..n from start_date's day (values may span
+            several lines).  On those days it replaces the flood_v3 release (rule + spill term); storage still updates
+            (inflow + Baba - release - evaporation, capacity/empty clamps).  For calib5/sensitivity test 3 (CELEC observed
+            release_river).  Without the key: bit-identical -- standalone calib/rule driver (CELEC 2013-2026, ifx with the
+            build's Release flags) old vs new module: identical fortran_out.csv (md5 884308bc..., = the 27 Nov file), and
+            with the calib5 rule file (init_storage_m3): identical (md5 309d0ca5...).  Functional check: a 25-day series
+            is applied exactly on days 1-25, the rule resumes on day 26.  Build: build/v5.4.0-spatial-rri3
+            (build/build_rri3.sh, copy of build_rri2.sh); v5.4.0-spatial-rri2 (operations, calibrations) NOT rebuilt.
+            NOTE: the source tree is shared, so a future rebuild of rri2 from this tree would include the (inactive) key.

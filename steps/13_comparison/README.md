@@ -1,6 +1,16 @@
-# Step 13: Validation, test, and comparison of the two calibrations with WRF-RRI Hydro (PLANNED)
+# Step 13: Validation, test, and comparison of the two calibrations with WRF-RRI Hydro (PARDIG calibration validated 2026-12-01)
 
 **Purpose:** score the final parameters of each calibration on seasons its DDS never saw, then compare them with WRF-RRI Hydro.
+
+
+## Validation of the PARDIG calibration (`validation_dds3/`, 2026-12-01)
+
+`validate.py` runs the stage-2 best (`it010_0`) on 2017–2026 with the dam on its rule (rri2) and with the observed
+release (rri3), plus the old stage-2 best and the RRI calibration's best on the rule; `analyze.py` scores them with
+WRF-RRI Hydro's hindcast alongside and draws `kge_bars.png` and `lacapilla_2017_2026.png`. Seasons in `years5_val.json`.
+La Capilla Jan–May mean KGE, validation / 2026 test: rule 0.40 / 0.55, observed release 0.55 / 0.87. With the rule,
+every calibration ties WRF-RRI Hydro at about 0.45 on the shared seasons: the dam rule is the bottleneck.
+Numbers per season in PROGRESS.md (2026-12-01). The score tables stay on keeling (they hold observed means and maxima).
 
 ## Plan: compare the RRI calibration and the PARDIG calibration with WRF-RRI Hydro
 

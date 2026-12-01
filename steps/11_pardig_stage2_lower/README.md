@@ -1,7 +1,26 @@
-# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (STARTING 2026-11-30: smoke season running, DDS launches after it)
+# Step 11 (PARDIG calibration): Stage 2, lower Daule (dam → La Capilla) (COMPLETE 2026-12-01: restart with the observed release, best objective 0.449)
 
 **Purpose:** with the upper-zone parameters fixed at the stage-1 best, calibrate the lower zone against La Capilla.
 In WRF-RRI Hydro's setup this is the main model, which receives the dam release as its boundary.
+
+
+## Restart with the observed release ("dds3", 2026-11-30 19:00Z → 2026-12-01 01:47Z)
+
+The first stage-2 run (on the dam rule, below) was stopped at iteration 7 (best `it006_2`, 0.565) after the
+[sensitivity tests](sensitivity/) and archived. The restart:
+- runs every season on build `v5.4.0-spatial-rri3` ([build_rri3.sh](../03_model_build/build_rri3.sh)) with the rule-file
+  key `release_series` = CELEC's daily release (CELEC read in place on keeling, never copied);
+- widens ovrough to 0.2–15 and retdep to 0.1–50 and frees LKSATFAC (0.01–10) and the groundwater exponent (1/3–8/3) in the
+  lower zone ([apply_zone5b.py](../07_zones/apply_zone5b.py));
+- `run_season5c.sh` (rri3, fails if the model log lacks "PRESCRIBED release_series"), `dds5_lower2.py`,
+  `dds_launch5_lower2.sh` (`./dds_launch5_lower2.sh 10 3`, jobs `wrfh_cal5M_*`, outputs `dds3_log.csv`, `evals3/`).
+
+Best `it010_0`, objective 0.449; La Capilla KGE 2019 0.62, 2021 0.73, 2023 0.67, 2025 0.49. Validation: [step 13](../13_comparison/).
+
+**Sensitivity tests** (`sensitivity/`, 2026-11-30): compound channel/floodplain about +0.02 KGE; the observed release
+fixes timing, not flashiness; the flashiness comes from the runoff below the dam. Figure `sensitivity/hydrographs.png`;
+`run_sens.sh RUN_PARENT YEAR DOMAIN BUILD CC REL`, `sens_driver.py`, `make_cc_domain.py`, `add_release_series.py`,
+`summarize.py`.
 
 ## What was built
 

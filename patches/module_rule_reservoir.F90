@@ -22,6 +22,12 @@
 !                              they fill the window before the first model day (otherwise it starts empty)
 !   et0_days n E1 .. En        daily reservoir ET0 (mm/day) for model days 1..n counted from start_date (RRI takes ET0
 !                              from its forcing's PET file per day); et0_clim(month) after day n or without the key
+!
+! 2026-11-30, optional rule-file key for sensitivity tests (calib5/sensitivity, test 3 "observed release"):
+!   release_series n Q1 .. Qn  prescribed dam release (m3/s) for model (UTC) days 1..n counted from start_date's day
+!                              (e.g. CELEC release_river).  On those days it replaces the flood_v3 release (rule and
+!                              spill term); storage still updates with inflow, Baba, evaporation and the capacity /
+!                              empty clamps.  After day n, or without the key, the rule decides (bit-identical).
 module module_rule_reservoir
     use iso_fortran_env, only: int64
     implicit none
@@ -33,7 +39,8 @@ module module_rule_reservoir
     integer, save :: sy, sm, sd, sh, window = 7
     double precision, save :: r0, brel, rmin, rmax, hspill, cspill, va, vb, vc, cap, kevap, init_level = -1.d0
     double precision, save :: baba(12), et0(12), init_storage = -1.d0, et0d(64)
-    integer, save :: n_et0d = 0, day0 = 0
+    integer, save :: n_et0d = 0, day0 = 0, n_rel = 0
+    double precision, allocatable, save :: relser(:)
     ! state
     logical, save :: started = .false.
     double precision, save :: S, S_day0, elapsed = 0.d0, today_sum = 0.d0, today_t = 0.d0
@@ -68,6 +75,9 @@ contains
             case ("init_hist")
                 read(u, *) key, nhist
                 nhist = min(nhist, size(hist)); backspace(u); read(u, *) key, nhist, (hist(i), i = 1, nhist)
+            case ("release_series")
+                read(u, *) key, n_rel
+                allocate(relser(max(n_rel, 1))); backspace(u); read(u, *) key, n_rel, (relser(i), i = 1, n_rel)
             case ("et0_days")
                 read(u, *) key, n_et0d
                 n_et0d = min(n_et0d, size(et0d)); backspace(u); read(u, *) key, n_et0d, (et0d(i), i = 1, n_et0d)
@@ -80,6 +90,7 @@ contains
         if (present_ .and. init_storage >= 0.d0) print *, "  rule reservoir: initial storage (m3) ", init_storage
         if (present_ .and. nhist > 0) print *, "  rule reservoir: seeded inflow history ", hist(1:nhist)
         if (present_ .and. n_et0d > 0) print *, "  rule reservoir: daily ET0 for ", n_et0d, " days"
+        if (present_ .and. n_rel > 0) print *, "  rule reservoir: PRESCRIBED release_series for ", n_rel, " days"
         day0 = days_from_civil(sy, sm, sd)
     end subroutine load
 
@@ -155,8 +166,12 @@ contains
         end do
         im = im / dble(n + 1)
         h0 = lev(S_day0)
-        r = min(max(r0 + brel * im, rmin), rmax)
-        if (h0 > hspill) r = r + cspill * (h0 - hspill)
+        if (n_rel > 0 .and. day - day0 + 1 >= 1 .and. day - day0 + 1 <= n_rel) then
+            r = relser(day - day0 + 1)              ! prescribed (observed) release replaces the rule
+        else
+            r = min(max(r0 + brel * im, rmin), rmax)
+            if (h0 > hspill) r = r + cspill * (h0 - hspill)
+        end if
         area = (2.d0 * va * h0 + vb) * 1.d6
         if (day - day0 + 1 >= 1 .and. day - day0 + 1 <= n_et0d) then
             e = kevap * et0d(day - day0 + 1) / 1000.d0 / 86400.d0 * area

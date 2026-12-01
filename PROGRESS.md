@@ -2,25 +2,150 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-11-30 12:15Z)
+## Current status (2026-12-01 12:20Z)
 
-**PARDIG calibration, stage 1 (upper Daule, natural inflow; 2019/2021/2023/2025): COMPLETE at 11:50Z.**
-- Objective (lower is better): defaults 0.433 → best 0.242 (`it010_0`, the last iteration). Mean natural-inflow KGE of the
-  best set 0.798 (defaults 0.636).
+**PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
+observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
+dam rule, was stopped at iteration 7 and archived (best 0.565).
 
-**PARDIG calibration, stage 2 (lower Daule, La Capilla): STARTING.** The ×2.2 forcing finished (job 1244724), the
-watcher built `domains/upper_best` and submitted the smoke season (job 1244838, 11:54Z). The DDS (`dds_launch5_lower.sh 10 3`)
-launches automatically once the smoke season scores; expected ~12:35Z, then ~10 h.
+**Validation of the PARDIG calibration: DONE (~05Z).** La Capilla Jan–May KGE, validation seasons mean: **0.40 with the
+dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule, every calibration ties WRF-RRI Hydro
+(about 0.45 on the seasons both have). **The dam rule is the bottleneck**, not the watershed parameters.
 
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): RUNNING, iteration 9 of 10.**
-- Objective: defaults 0.938 → best 0.713 (`it006_2`, unchanged in iterations 7 and 8). Expected to end ~13Z.
+**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): COMPLETE (2026-11-30 12:52Z).** Objective
+0.938 → 0.695 (`it010_0`).
 
-**PARDIG factor ×2.2 logistic:** forcing `pardigreg22_*` complete (12,399 / 74,329 / 8,880 files).
+**Dam-rule refit: IN PROGRESS** (started ~11:50Z, offline, `calib5/dam_refit/`; no results yet).
 
-**Next:** stage 2 runs by itself; when both calibrations are done, validation (2017, 2018/2020/2022/2024, 2026 test) and
-the comparison (step 13).
+**Operations:** unchanged, round 5 (`wrfhydro/ops`). The 00Z 1 Dec cycle ran 10/10 members.
 
-**Operations:** unchanged (round 5; the tablero uses WRF-RRI Hydro).
+**Next:** finish the dam-rule refit, then validate `it010_0` with the new rule. `it010_0` is the candidate parameter set;
+switching operations is Steve's decision.
+
+## 2026-12-01 ~12Z: validation of the PARDIG calibration; the dam rule is the bottleneck; dam-rule refit started
+
+- **What:** the stage-2 best (`it010_0`) was run on every season 2017–2026, once with the dam on its **rule** (build rri2,
+  the operational setup) and once with the **observed release** (rri3). It was compared with the archived rule-calibrated
+  stage-2 best (`it006_2`), the RRI calibration's best on the rule, and WRF-RRI Hydro's own hindcast (CHIRPS v3 rain).
+  Same `pardigreg22` forcing, dry cold start and S0_clim for every WRF-Hydro run. Finished ~05Z (DESIGN.md 05:00Z).
+- **Result** (La Capilla, 1 Jan – 31 May, local days):
+
+  | Season | Role | PARDIG `it010_0`, rule | `it010_0`, observed release | old stage 2 `it006_2`, rule | RRI calibration, rule | WRF-RRI Hydro (CHIRPS) |
+  |---|---|---|---|---|---|---|
+  | 2017 | valid | 0.636 | 0.482 | 0.662 | 0.616 | 0.648 |
+  | 2018 | valid | 0.205 | 0.335 | 0.214 | 0.109 | 0.253 |
+  | 2019 | calib | 0.547 | 0.618 | 0.488 | 0.533 | 0.628 |
+  | 2020 | valid | 0.386 | 0.735 | 0.441 | 0.278 | 0.499 |
+  | 2021 | calib | 0.461 | 0.731 | 0.467 | 0.363 | – |
+  | 2022 | valid | 0.541 | 0.516 | 0.534 | 0.564 | – |
+  | 2023 | calib | 0.649 | 0.669 | 0.610 | 0.745 | 0.395 |
+  | 2024 | valid | 0.222 | 0.702 | 0.334 | 0.173 | 0.413 |
+  | 2025 | calib | 0.519 | 0.489 | 0.504 | 0.579 | 0.360 |
+  | 2026 | test | 0.549 | 0.873 | 0.549 | 0.501 | – |
+  | **Mean calib / valid / test** | | 0.545 / **0.398** / 0.549 | 0.627 / **0.554** / **0.873** | 0.517 / 0.437 / 0.549 | 0.555 / 0.348 / 0.501 | |
+
+  On the 7 seasons WRF-RRI Hydro has (2017–20, 2023–25): WRF-RRI Hydro 0.457, `it010_0` rule 0.452, `it006_2` rule 0.465,
+  RRI calibration rule 0.441, `it010_0` observed release 0.576.
+- **Findings:**
+  1. With the dam on its rule, both calibrations and WRF-RRI Hydro are tied at about 0.45. `it010_0` has the smallest
+     volume bias (β 1.0–1.1, WRF-RRI Hydro 1.05–1.55).
+  2. Natural-inflow KGE is 0.69–0.88 in every season, but the rule's release correlates poorly with CELEC's in 2018, 2020
+     and 2024 (r 0.01 in 2020, −0.49 in 2024). With the observed release the same parameters gain 0.15 in validation
+     (2020 0.39 → 0.74, 2024 0.22 → 0.70, 2026 0.55 → 0.87).
+  3. 2017 is the exception (observed release 0.48 < rule 0.64): the simulated reservoir reaches the 85 m capacity and
+     spills either way. To be checked.
+  4. Wet years remain flashy (2023/2025 peaks about 2× observed) whatever the release.
+  5. Vinces cannot be scored after 2005 (no GRDC data on keeling).
+- **Implication** (RESULTS.md): the next gain is in reservoir operation. Re-fit the release rule to CELEC 2013–2026 (or use
+  forecast-informed releases). Round 5 stays in operations; `it010_0` is the candidate set once a better rule is tested.
+- **Dam-rule refit:** started ~11:50Z offline in `calib5/dam_refit/` (a Python mirror of the Fortran rule; fit jobs
+  running). No RESULTS.md yet: **in progress**.
+- **Figures:** `steps/13_comparison/validation_dds3/kge_bars.png`, `lacapilla_2017_2026.png`.
+- **Files:** `calib5/validation_dds3/` (`validate.py`, `analyze.py`, `years5_val.json`, RESULTS.md). The tables
+  `table_lacapilla.csv` and `summary_by_role.csv` stay on keeling: they hold observed means and maxima.
+
+## 2026-12-01 01:47Z: stage 2 of the PARDIG calibration finished (restart with the observed release)
+
+- **What:** Steve, 30 Nov 19:00Z: *"stop stage 2 now and restart with the fixes"*. The restart ("dds3", jobs
+  `wrfh_cal5M_*`, 19:00Z → 01:47Z) differs from the first stage-2 run in two ways:
+  1. **Observed dam release during calibration:** new build `v5.4.0-spatial-rri3` with an optional rule-file key
+     `release_series` (patch in `module_rule_reservoir.F90`). The model takes CELEC's daily release for the whole run
+     instead of the flood_v3 rule; storage still updates and a full reservoir still spills. Without the key the build is
+     bit-identical to rri2. The CELEC file is read in place and never leaves keeling. Validation uses the rule again.
+  2. **A slower lower zone allowed:** ovrough range 0.2–15 (was 0.2–5), retdep 0.1–50 (was 0.1–20), and two new free
+     lower-zone multipliers, LKSATFAC (0.01–10, log) and the groundwater-bucket exponent (1/3–8/3). 12 multipliers.
+  Iteration 0: defaults, the archived best `it006_2`, and a "slow" variant of it. Seasons 2019/2021/2023/2025, `pardigreg22`.
+- **Best objective by iteration:**
+
+  | Iteration | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|
+  | Best so far | 0.519 | 0.512 | 0.512 | 0.497 | 0.492 | 0.474 | 0.474 | 0.454 | 0.454 | 0.450 | **0.449** |
+
+- **Result** (best set `it010_0`, observed release):
+
+  | Target | Period | KGE | r | β | γ | NSE | Objective |
+  |---|---|---|---|---|---|---|---|
+  | La Capilla | 1 Jan – 31 May 2019 | 0.618 | 0.874 | 1.069 | 1.354 | 0.406 | 0.450 |
+  | La Capilla | 1 Jan – 31 May 2021 | 0.731 | 0.750 | 1.060 | 1.078 | 0.382 | 0.287 |
+  | La Capilla | 1 Jan – 31 May 2023 | 0.670 | 0.898 | 1.205 | 1.238 | 0.364 | 0.406 |
+  | La Capilla | 1 Jan – 31 May 2025 | 0.490 | 0.852 | 1.300 | 1.385 | −0.436 | 0.653 |
+  | **Mean** | | **0.627** | | | | | **0.449** |
+
+  Natural-inflow check of the same runs: 0.747 / 0.834 / 0.788 / 0.835.
+- **Best parameters** (multipliers, lower zone): refkdt 1.12, slope 5.08, bexp 0.462, smcmax 0.935, dksat 0.577,
+  ovrough 0.253, retdep 0.291, mann 1.54, zmax 3.83, coeff 0.140, LKSATFAC 3.16, groundwater exponent 0.482.
+  The search did not move to a "slow" overland set (ovrough and retdep stayed low); variability is still high (γ 1.08–1.39).
+- **Runtime / resources:** 11 rounds of 12 jobs, ~37 min per round, ~6.8 h in total; 20 ranks, 48 GB, `node` partition.
+- **First stage-2 run (on the dam rule):** started 30 Nov ~12:35Z, stopped at iteration 7, best `it006_2`, objective
+  0.565; archived in `calib5/archive_stage2_rule_20261130/`.
+- **Files:** `calib5/dds3_log.csv`, `evals3/`, `best_params.json` (keys `lower_obsrel*`). New in this repository:
+  `steps/03_model_build/build_rri3.sh`, `steps/07_zones/apply_zone5b.py`, `steps/11_pardig_stage2_lower/`
+  `run_season5c.sh`, `dds5_lower2.py`, `dds_launch5_lower2.sh` (MAP lines added to sync.sh); the patch is in
+  `patches/` via sync.sh.
+
+## 2026-11-30 17:30Z: sensitivity tests: why simulated La Capilla is too flashy
+
+- **What:** three tests on the first stage-2 run's best at the time (`it002_0`), seasons 2019 and 2023, approved by Steve;
+  the running calibration was not touched. (1) baseline and an rri3 regression; (2) a compound channel/floodplain on
+  the lower-zone links (bankfull 1100 and 550 m³/s) and on all links; (3) the observed dam release.
+- **Result** (La Capilla, 1 Jan – 31 May):
+
+  | Run | 2019 KGE | r | γ | 2023 KGE | r | γ |
+  |---|---|---|---|---|---|---|
+  | Baseline | 0.476 | 0.693 | 1.415 | 0.604 | 0.815 | 1.293 |
+  | Compound channel, lower zone, bankfull 1100 | 0.493 | 0.704 | 1.401 | 0.622 | 0.829 | 1.278 |
+  | Compound channel, lower zone, bankfull 550 | 0.496 | 0.705 | 1.398 | 0.620 | 0.828 | 1.281 |
+  | Compound channel, all links, bankfull 1100 | 0.494 | 0.705 | 1.401 | 0.634 | 0.836 | 1.268 |
+  | Observed release | 0.482 | 0.878 | 1.503 | 0.639 | 0.874 | 1.294 |
+
+  The rri3 build without the key reproduces rri2 byte for byte.
+- **Findings:**
+  - The compound channel/floodplain is worth only about **+0.02 KGE**: it cuts the largest peaks by ~10 %, whatever the
+    bankfull flow or the scope. Muskingum-Cunge has no 2-D floodplain storage like RRI's.
+  - The observed release **fixes timing** (2019 r 0.69 → 0.88), **not flashiness** (γ unchanged or worse).
+  - The flashiness comes from the **runoff below the dam**: the increment La Capilla − release has γ 1.49 in 2019, and is
+    too large in 2023 (β 1.33). These led to the stage-2 restart above.
+- **Figure:** `steps/11_pardig_stage2_lower/sensitivity/hydrographs.png`.
+- **Files:** `calib5/sensitivity/` (README, results.md). Scripts copied to `steps/11_pardig_stage2_lower/sensitivity/`;
+  `results.csv` stays on keeling (observed means and maxima).
+
+## 2026-11-30 12:52Z: the RRI calibration finished
+
+- **What:** the DDS (`dds6.py 10 3`) completed iterations 0–10. Iterations 9 and 10 improved the best twice
+  (0.713 → 0.707 → **0.695**, `it010_0`).
+- **Result** (best set `it010_0`, GRDC, 1 Jan – 31 May):
+
+  | Target | 2002 KGE | 2003 KGE |
+  |---|---|---|
+  | La Capilla (3844400) | 0.634 | 0.261 |
+  | Vinces (3844450) | 0.423 | 0.316 |
+
+  Mean KGE 0.408, minimum 0.261. Objective 1 − (0.7 min + 0.3 mean) = 0.695. WRF-RRI Hydro's own calibration
+  scored 0.756 / 0.665 (La Capilla) and 0.798 / 0.625 (Vinces).
+- **Best parameters** (multipliers, whole domain): refkdt 1.10, slope 8.84, bexp 0.951, smcmax 0.936, dksat 0.943,
+  ovrough 0.228, retdep 0.441, mann 1.52, zmax 1.96, coeff 0.860; res_f0 0.310.
+- **Validation:** in the table of the 1 Dec entry ("RRI calibration, rule"): validation mean 0.348, 2026 test 0.501.
+- **Files:** `calib6/dds_log.csv`, `calib6/best_params.json`.
 
 ## 2026-11-30 11:50Z: stage 1 of the PARDIG calibration finished; stage 2 smoke season running
 

@@ -89,6 +89,22 @@ MAP=(
   "steps/11_pardig_stage2_lower/dds_launch5_lower.sh  $W/calib5/dds_launch5_lower.sh"
   "steps/11_pardig_stage2_lower/stage2_prep.py        $W/calib5/stage2_prep.py"
   "steps/11_pardig_stage2_lower/after_stage1.sh       $W/calib5/after_stage1.sh"
+  "steps/03_model_build/build_rri3.sh                $W/build/build_rri3.sh"
+  "steps/07_zones/apply_zone5b.py                    $W/calib5/apply_zone5b.py"
+  "steps/11_pardig_stage2_lower/run_season5c.sh       $W/calib5/run_season5c.sh"
+  "steps/11_pardig_stage2_lower/dds5_lower2.py        $W/calib5/dds5_lower2.py"
+  "steps/11_pardig_stage2_lower/dds_launch5_lower2.sh $W/calib5/dds_launch5_lower2.sh"
+  "steps/11_pardig_stage2_lower/sensitivity/add_release_series.py $W/calib5/sensitivity/add_release_series.py"
+  "steps/11_pardig_stage2_lower/sensitivity/make_cc_domain.py     $W/calib5/sensitivity/make_cc_domain.py"
+  "steps/11_pardig_stage2_lower/sensitivity/run_sens.sh           $W/calib5/sensitivity/run_sens.sh"
+  "steps/11_pardig_stage2_lower/sensitivity/sens_driver.py        $W/calib5/sensitivity/sens_driver.py"
+  "steps/11_pardig_stage2_lower/sensitivity/summarize.py          $W/calib5/sensitivity/summarize.py"
+  "steps/11_pardig_stage2_lower/sensitivity/hydrographs.png       $W/calib5/sensitivity/hydrographs.png"
+  "steps/13_comparison/validation_dds3/validate.py            $W/calib5/validation_dds3/validate.py"
+  "steps/13_comparison/validation_dds3/analyze.py             $W/calib5/validation_dds3/analyze.py"
+  "steps/13_comparison/validation_dds3/years5_val.json        $W/calib5/validation_dds3/years5_val.json"
+  "steps/13_comparison/validation_dds3/kge_bars.png           $W/calib5/validation_dds3/kge_bars.png"
+  "steps/13_comparison/validation_dds3/lacapilla_2017_2026.png $W/calib5/validation_dds3/lacapilla_2017_2026.png"
   "results/fig_pardig_justification.png       $W/calib2/fig_pardig_justification.png"
   "results/pardig_factor.npz                  $W/calib5/pardig_factor.npz"
   "results/pardig_factor.json                 $W/calib5/pardig_factor.json"
@@ -107,7 +123,9 @@ MAP=(
   "steps/12_rri_calibration/run_val6.sh            $W/calib6/run_val6.sh"
   "steps/12_rri_calibration/extract_series.py      $W/calib6/extract_series.py"
 )
-# New calib5 scripts that appear later (stage 2, validation) are NOT picked up automatically: add a MAP line on purpose.
+# New calib5 scripts that appear later are NOT picked up automatically: add a MAP line on purpose.
+# Not copied on purpose: sensitivity/results.csv, validation_dds3/table_lacapilla.csv and summary_by_role.csv
+# (they carry observed means/maxima); their scores are quoted in PROGRESS.md instead.
 
 for m in "${MAP[@]}"; do
   read -r dst src <<<"$m"
