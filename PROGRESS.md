@@ -2,7 +2,7 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-02 03:25Z)
+## Current status (2026-12-02 12:50Z)
 
 **PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
 observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
@@ -20,11 +20,27 @@ dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule
 variant **`v4cap`** passes: validation mean **0.482**, 2018 0.215, 2022 0.557; on RRI's 7 seasons 0.543 against RRI 0.457.
 It costs reservoir realism (level RMSE 1.49 m, bias −0.72 m; spill onset late or absent).
 
-**Operations:** unchanged, round 5 (`wrfhydro/ops`). The 00Z 1 Dec cycle ran 10/10 members.
+**Operations:** unchanged, round 5 (`wrfhydro/ops`); `v4cap` is not installed. The 12Z 1 Dec cycle (done 01:26Z 2 Dec)
+and the 00Z 2 Dec cycle (05:45–10:58Z) each ran 10/10 members, 10/10 raw, inundation and publishing OK. The analysis
+advanced to 00Z 2 Dec at 07:37Z.
 
 **Next (proposed, awaiting Steve):** an unpublished side-by-side ops trial of rri4 + `v4cap` next to production
 (checklist in the live `calib5/dam_refit/SCREEN.md` §6). `it010_0` is the candidate parameter set; switching operations is
 Steve's decision.
+
+## 2026-12-02 12:50Z: no calibration changes; operations ran the 12Z 1 Dec and 00Z 2 Dec cycles
+
+- **What:** a routine check since the last update (03:25Z). No calibration runs, no new `score.json`, and no changes in
+  `calib5` (DDS logs, `dam_refit/`, `validation_dds3/`), `calib6` or the calibration READMEs. `sync.sh` copied nothing.
+  The `v4cap` ops trial still awaits Steve's decision.
+- **Operations** (`wrfhydro/ops/logs/wrfh_ops.log`, round 5, unchanged):
+  - 12Z 1 Dec: 10/10 members and 10/10 raw, products done 01:26Z 2 Dec.
+  - 00Z 2 Dec: 10/10 members and 10/10 raw, 05:45–10:58Z, about 1 min per member. Inundation, the tablero-test publish
+    and the /hidro/ viewer deploy all returned OK at each step.
+  - The analysis advanced 1 Dec → 2 Dec at 07:37Z (rain 9.7 mm, model 14 s).
+  - No errors since 28 Nov.
+- **Next:** unchanged (the side-by-side ops trial of rri4 + `v4cap`, awaiting Steve).
+- **Files:** none new.
 
 ## 2026-12-01 19:20Z: the refit Daule-Peripa release rule in WRF-Hydro; the capped, one-sided variant `v4cap` passes
 
