@@ -1,0 +1,40 @@
+2026-11-27: numpy.in1d -> numpy.isin (numpy>=2.4 removed in1d; identical for 1-D). See git diff.
+2026-11-27: Waterbody_SpatialJoin: RouteLink.nc points are read by GDAL in model-CRS meters but tagged geographic;
+            use the lakes' (projected) SRS for them when the extent is > 360 (else 0 lakes join reaches).
+2026-11-27: Waterbody_SpatialJoin: RouteLink.nc points are read by GDAL in model-CRS meters but tagged geographic;
+            use the lakes' (projected) SRS for them when the extent is > 360 (else 0 lakes join reaches).
+2026-11-27: Waterbody_SpatialJoin: initialize trans = False (unset when the SRSs already match).
+2026-11-27: Create_SoilProperties_and_Hydro2D.py landClass = "MODIS" (geo_em land use is MODIFIED_IGBP_MODIS_NOAH).
+2026-11-27: NEW src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90 + hook in module_levelpool.F90 (+ CMakeLists,
+            Makefile): Daule-Peripa operated by the WRF-RRI Hydro "flood_v3" rule (ops_run.py hanasaki_v2, params
+            RRI_forcing/DAM/release_rule_v3.json) when a rule file (env WRFH_RES_RULE_FILE, default ./reservoir_rule.txt)
+            names the lake; stock level pool otherwise.  Standalone check vs RRI's daily loop over CELEC 2013-2026:
+            max |release diff| 2e-4 m3/s, |level diff| 9e-6 m (calib/rule/).  Build: build/v5.4.0-spatial-rri.
+2026-11-28: module_rule_reservoir.F90 (backup .pre-rristart-20261128): optional rule-file keys to start Daule-Peripa
+            exactly as a WRF-RRI Hydro operational forecast does: init_storage_m3 (useful storage, overrides init_level
+            and the restart level), init_hist n ... (RRI's 7-day total-inflow window, oldest first; the window no longer
+            starts empty), et0_days n ... (RRI's daily reservoir ET0 from start_date; et0_clim after).  Without the keys
+            the output is bit-identical (calib/rule CELEC 2013-2026 regression).  Replaying RRI forecast members
+            (2026112700/2026112800 gfs-argacm2, 2026112700 ifs-arg) from RRI's state: max |release diff| 2e-5 m3/s,
+            |level diff| 4e-6 m (calib2/rule_start/seeding_check.json).  State from calib2/rri_start.py, applied by
+            calib2/make_warm_rri.py.  Build: build/v5.4.0-spatial-rri2 (build/build_rri2.sh); v5.4.0-spatial-rri unchanged.
+2026-11-30: module_rule_reservoir.F90 (backup .pre-relseries-20261130): optional rule-file key `release_series n Q1 .. Qn`
+            = prescribed Daule-Peripa release (m3/s) for model UTC days 1..n from start_date's day (values may span
+            several lines).  On those days it replaces the flood_v3 release (rule + spill term); storage still updates
+            (inflow + Baba - release - evaporation, capacity/empty clamps).  For calib5/sensitivity test 3 (CELEC observed
+            release_river).  Without the key: bit-identical -- standalone calib/rule driver (CELEC 2013-2026, ifx with the
+            build's Release flags) old vs new module: identical fortran_out.csv (md5 884308bc..., = the 27 Nov file), and
+            with the calib5 rule file (init_storage_m3): identical (md5 309d0ca5...).  Functional check: a 25-day series
+            is applied exactly on days 1-25, the rule resumes on day 26.  Build: build/v5.4.0-spatial-rri3
+            (build/build_rri3.sh, copy of build_rri2.sh); v5.4.0-spatial-rri2 (operations, calibrations) NOT rebuilt.
+            NOTE: the source tree is shared, so a future rebuild of rri2 from this tree would include the (inactive) key.
+2026-12-01: (THIS COPY ONLY, wrfhydro/src_rri4; the shared wrfhydro/src is untouched) module_rule_reservoir.F90 =
+            src's (rri3, release_series) + flood_v4 keys from calib5/dam_refit/fortran_check/module_rule_reservoir_v4.F90:
+            target_level t1..t12 (mid-month nodes, linear in day), level_response k, level_response_monthly k1..k12;
+            R = clip(r0 + b*Im + k*(h0 - htgt(day)), rmin, rmax) + spill term.  The v4 keys are parsed from a whole-line
+            buffer with iostat: garbled/short lines are logged and ignored, a response without a valid target_level is
+            switched off (log "flood_v4 OFF"), success logs "flood_v4 target k=...".  Unknown keys are still skipped,
+            now with a log line.  Checks: standalone driver (build flags) without v4 keys md5-identical to the rri3
+            module (calib/rule file and calib5 S0 file); with the refit k20/k142 files md5-identical to the draft and
+            within 1.0e-4 m3/s of rule_mirror.py; coupled 2019 it010_0 rule season frxst_pts_out.txt vs rri2: see
+            calib5/dam_refit/VALIDATION.md.  Build: build/v5.4.0-spatial-rri4 (build/build_rri4.sh).

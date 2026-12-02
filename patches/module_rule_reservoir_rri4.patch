@@ -1,0 +1,156 @@
+--- src/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90	2026-11-30 08:43:20.783529171 -0600
++++ src_rri4/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90	2026-12-01 12:01:08.929641665 -0600
+@@ -28,6 +28,22 @@
+ !                              (e.g. CELEC release_river).  On those days it replaces the flood_v3 release (rule and
+ !                              spill term); storage still updates with inflow, Baba, evaporation and the capacity /
+ !                              empty clamps.  After day n, or without the key, the rule decides (bit-identical).
++! 2026-12-01 (build v5.4.0-spatial-rri4 ONLY, source copy wrfhydro/src_rri4; calib5/dam_refit): flood_v4 =
++! flood_v3 + month-dependent target level and a linear release response.  Optional keys:
++!   target_level t1 .. t12     target level (m) at mid-month (day 15), linear in day between nodes
++!   level_response k           m3/s per m:  R = clip(r0 + b_rel*Im + k*(h0 - htgt(day)), r_min, r_max) + spill term
++!   level_response_monthly k1 .. k12   the same with a level response per calendar month
++! Without the keys (k = 0) the output is the flood_v3 rule exactly.  The v4 keys are parsed from a whole-line buffer:
++! a garbled or short line is logged and IGNORED (it never consumes the next line, never aborts), and a response
++! without a valid target_level is switched off with a warning, so flood_v4 is either fully on (log line
++! "flood_v4 target k=...") or flood_v3.  Unknown keys are still skipped, now with a log line.
++! 2026-12-01 (rri4 rebuild, calib5/dam_refit/SCREEN.md; backup .pre-asym-20261201): optional key
++!   level_response_below kb    response (m3/s per m) used when the level is BELOW the target (h0 < htgt); the
++!                              level_response k (or level_response_monthly) is then used only above it:
++!                              R = clip(r0 + b_rel*Im + (k if h0 > htgt else kb)*(h0 - htgt), r_min, r_max) + spill
++!                              kb = 0: extra release above the target, never a cut below it.
++! Without the key the response is symmetric and the code path is the unchanged one (bit-identical).  A garbled line is
++! logged and ignored (symmetric); success logs "flood_v4 below-target k=".  It needs a valid target_level.
+ module module_rule_reservoir
+     use iso_fortran_env, only: int64
+     implicit none
+@@ -40,6 +56,8 @@
+     double precision, save :: r0, brel, rmin, rmax, hspill, cspill, va, vb, vc, cap, kevap, init_level = -1.d0
+     double precision, save :: baba(12), et0(12), init_storage = -1.d0, et0d(64)
+     integer, save :: n_et0d = 0, day0 = 0, n_rel = 0
++    double precision, save :: tgt(12) = 0.d0, klev(12) = 0.d0, kbel(12) = 0.d0
++    logical, save :: have_kbel = .false.
+     double precision, allocatable, save :: relser(:)
+     ! state
+     logical, save :: started = .false.
+@@ -51,7 +69,11 @@
+ 
+     subroutine load()
+         character(len=512) :: path, key
++        character(len=2048) :: line
+         integer :: u, ios, i
++        double precision :: tmp12(12), tmp1
++        logical :: have_tgt
++        have_tgt = .false.
+         loaded = .true.
+         call get_environment_variable("WRFH_RES_RULE_FILE", path)
+         if (len_trim(path) == 0) path = "reservoir_rule.txt"
+@@ -71,6 +93,22 @@
+             case ("baba_clim");   read(u, *) key, (baba(i), i = 1, 12)
+             case ("et0_clim");    read(u, *) key, (et0(i), i = 1, 12)
+             case ("init_level");  read(u, *) key, init_level
++            case ("target_level")
++                read(u, '(A)') line; read(line, *, iostat=ios) key, (tmp12(i), i = 1, 12)
++                if (ios == 0 .and. all(tmp12 > 0.d0)) then; tgt = tmp12; have_tgt = .true.
++                else; print *, "  rule reservoir: WARNING garbled target_level line ignored: ", trim(line); end if
++            case ("level_response")
++                read(u, '(A)') line; read(line, *, iostat=ios) key, tmp1
++                if (ios == 0) then; klev = tmp1
++                else; print *, "  rule reservoir: WARNING garbled level_response line ignored: ", trim(line); end if
++            case ("level_response_monthly")
++                read(u, '(A)') line; read(line, *, iostat=ios) key, (tmp12(i), i = 1, 12)
++                if (ios == 0) then; klev = tmp12
++                else; print *, "  rule reservoir: WARNING garbled level_response_monthly line ignored: ", trim(line); end if
++            case ("level_response_below")
++                read(u, '(A)') line; read(line, *, iostat=ios) key, tmp1
++                if (ios == 0) then; kbel = tmp1; have_kbel = .true.
++                else; print *, "  rule reservoir: WARNING garbled level_response_below line ignored: ", trim(line); end if
+             case ("init_storage_m3"); read(u, *) key, init_storage
+             case ("init_hist")
+                 read(u, *) key, nhist
+@@ -81,7 +119,9 @@
+             case ("et0_days")
+                 read(u, *) key, n_et0d
+                 n_et0d = min(n_et0d, size(et0d)); backspace(u); read(u, *) key, n_et0d, (et0d(i), i = 1, n_et0d)
+-            case default;         read(u, *)
++            case default
++                read(u, *)
++                if (len_trim(key) > 0) print *, "  rule reservoir: unknown key ignored: ", trim(key)
+             end select
+         end do
+         close(u)
+@@ -91,6 +131,16 @@
+         if (present_ .and. nhist > 0) print *, "  rule reservoir: seeded inflow history ", hist(1:nhist)
+         if (present_ .and. n_et0d > 0) print *, "  rule reservoir: daily ET0 for ", n_et0d, " days"
+         if (present_ .and. n_rel > 0) print *, "  rule reservoir: PRESCRIBED release_series for ", n_rel, " days"
++        if ((any(klev /= 0.d0) .or. have_kbel) .and. .not. have_tgt) then
++            if (present_) print *, "  rule reservoir: WARNING level_response without a valid target_level: flood_v4 OFF"
++            klev = 0.d0; kbel = 0.d0; have_kbel = .false.
++        end if
++        if (present_ .and. any(klev /= 0.d0)) then
++            print '(a,12f8.2)', "   rule reservoir: flood_v4 target_level (m, mid-month) ", tgt
++            print '(a,12f9.3)', "   rule reservoir: flood_v4 target k= (m3/s per m, by month) ", klev
++        end if
++        if (present_ .and. have_kbel) &
++            print '(a,12f9.3)', "   rule reservoir: flood_v4 below-target k= (m3/s per m, by month) ", kbel
+         day0 = days_from_civil(sy, sm, sd)
+     end subroutine load
+ 
+@@ -134,6 +184,41 @@
+         month_of = merge(mp + 3, mp - 9, mp < 10)
+     end function month_of
+ 
++    double precision function target_of(daynum)   ! mid-month nodes, linear in day
++        integer, intent(in) :: daynum
++        integer :: m, m2, dom, ndm, ndp
++        double precision :: f
++        m = month_of(daynum)
++        dom = daynum - first_of_month(daynum) + 1
++        ndm = days_in(daynum)
++        ndp = days_in(first_of_month(daynum) - 1)
++        if (dom >= 15) then
++            m2 = mod(m, 12) + 1; f = dble(dom - 15) / dble(ndm)
++        else
++            m2 = mod(m + 10, 12) + 1; f = dble(15 - dom) / dble(ndp)
++        end if
++        target_of = tgt(m) + (tgt(m2) - tgt(m)) * f
++    end function target_of
++
++    integer function first_of_month(daynum)
++        integer, intent(in) :: daynum
++        integer :: k
++        k = daynum
++        do while (month_of(k - 1) == month_of(daynum))
++            k = k - 1
++        end do
++        first_of_month = k
++    end function first_of_month
++
++    integer function days_in(daynum)
++        integer, intent(in) :: daynum
++        integer :: k
++        k = first_of_month(daynum); days_in = 0
++        do while (month_of(k + days_in) == month_of(daynum))
++            days_in = days_in + 1
++        end do
++    end function days_in
++
+     subroutine rule_reservoir_step(ln, qin, qlat, dt, H, qout)
+         integer(kind=int64), intent(in) :: ln
+         real, intent(in) :: qin, qlat, dt
+@@ -169,7 +254,15 @@
+         if (n_rel > 0 .and. day - day0 + 1 >= 1 .and. day - day0 + 1 <= n_rel) then
+             r = relser(day - day0 + 1)              ! prescribed (observed) release replaces the rule
+         else
+-            r = min(max(r0 + brel * im, rmin), rmax)
++            r = r0 + brel * im
++            if (.not. have_kbel) then
++                if (klev(mon) /= 0.d0) r = r + klev(mon) * (h0 - target_of(day))
++            else if (h0 > target_of(day)) then
++                if (klev(mon) /= 0.d0) r = r + klev(mon) * (h0 - target_of(day))
++            else
++                if (kbel(mon) /= 0.d0) r = r + kbel(mon) * (h0 - target_of(day))
++            end if
++            r = min(max(r, rmin), rmax)
+             if (h0 > hspill) r = r + cspill * (h0 - hspill)
+         end if
+         area = (2.d0 * va * h0 + vb) * 1.d6

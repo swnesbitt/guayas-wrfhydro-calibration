@@ -92,6 +92,12 @@ other and with WRF-RRI Hydro (Steve Nesbitt, 2026-11-30: *"do 1 and 2 and compar
 |---|---|---|---|
 | 13 | [`13_comparison`](steps/13_comparison/) | RRI calibration vs PARDIG calibration vs WRF-RRI Hydro vs round 5 (in operations) on 2017, 2002–2003, 2018–2024 and 2026 (**planned**) | ~1–2 h |
 
+**The Daule-Peripa release rule**
+
+| Step | Folder | What it produces | Time |
+|---|---|---|---|
+| 14 | [`14_dam_rule_refit`](steps/14_dam_rule_refit/) | flood_v4 refit of the release rule to CELEC 2013–2026, the rri4 build, coupled validation, and the capped, one-sided variant `v4cap` that passes the bar (**done; not in operations**) | ~1 h per coupled set |
+
 **From a clean machine:**
 1. Create the conda envs (`envs/`).
 2. Request the private gauge and CELEC data (DATA.md).

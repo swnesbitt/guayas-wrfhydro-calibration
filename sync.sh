@@ -122,10 +122,41 @@ MAP=(
   "steps/12_rri_calibration/compare.py             $W/calib6/compare.py"
   "steps/12_rri_calibration/run_val6.sh            $W/calib6/run_val6.sh"
   "steps/12_rri_calibration/extract_series.py      $W/calib6/extract_series.py"
+  # step 14: the Daule-Peripa release rule refit (flood_v4 / v4cap), 2026-12-01
+  "steps/14_dam_rule_refit/core.py                          $W/calib5/dam_refit/core.py"
+  "steps/14_dam_rule_refit/rule_mirror.py                   $W/calib5/dam_refit/rule_mirror.py"
+  "steps/14_dam_rule_refit/diagnose.py                      $W/calib5/dam_refit/diagnose.py"
+  "steps/14_dam_rule_refit/fit.py                           $W/calib5/dam_refit/fit.py"
+  "steps/14_dam_rule_refit/fit_job.sh                       $W/calib5/dam_refit/fit_job.sh"
+  "steps/14_dam_rule_refit/fit_ksweep.py                    $W/calib5/dam_refit/fit_ksweep.py"
+  "steps/14_dam_rule_refit/ksweep_job.sh                    $W/calib5/dam_refit/ksweep_job.sh"
+  "steps/14_dam_rule_refit/ksplit_job.sh                    $W/calib5/dam_refit/ksplit_job.sh"
+  "steps/14_dam_rule_refit/evaluate.py                      $W/calib5/dam_refit/evaluate.py"
+  "steps/14_dam_rule_refit/capilla.py                       $W/calib5/dam_refit/capilla.py"
+  "steps/14_dam_rule_refit/figures.py                       $W/calib5/dam_refit/figures.py"
+  "steps/14_dam_rule_refit/verify_mirror.py                 $W/calib5/dam_refit/verify_mirror.py"
+  "steps/14_dam_rule_refit/verify_rri4.py                   $W/calib5/dam_refit/verify_rri4.py"
+  "steps/14_dam_rule_refit/extract_lake.py                  $W/calib5/dam_refit/extract_lake.py"
+  "steps/14_dam_rule_refit/coupled_reservoir.py             $W/calib5/dam_refit/coupled_reservoir.py"
+  "steps/14_dam_rule_refit/asym.py                          $W/calib5/dam_refit/asym.py"
+  "steps/14_dam_rule_refit/screen.py                        $W/calib5/dam_refit/screen.py"
+  "steps/14_dam_rule_refit/screen_grid.py                   $W/calib5/dam_refit/screen_grid.py"
+  "steps/14_dam_rule_refit/fit_cap.py                       $W/calib5/dam_refit/fit_cap.py"
+  "steps/14_dam_rule_refit/fitcap_job.sh                    $W/calib5/dam_refit/fitcap_job.sh"
+  "steps/14_dam_rule_refit/verify_asym.py                   $W/calib5/dam_refit/verify_asym.py"
+  "steps/14_dam_rule_refit/reservoir_rule_refit.txt         $W/calib5/dam_refit/reservoir_rule_refit.txt"
+  "steps/14_dam_rule_refit/reservoir_rule_refit_k142.txt    $W/calib5/dam_refit/reservoir_rule_refit_k142.txt"
+  "steps/14_dam_rule_refit/reservoir_rule_refit_cap.txt     $W/calib5/dam_refit/reservoir_rule_refit_cap.txt"
+  "steps/14_dam_rule_refit/fig_coupled_level.png            $W/calib5/dam_refit/fig_coupled_level.png"
+  "steps/14_dam_rule_refit/run_season5d.sh                 $W/calib5/run_season5d.sh"
+  "steps/03_model_build/build_rri4.sh                $W/build/build_rri4.sh"
+  "steps/03_model_build/PATCHES_rri4.txt             $W/src_rri4/PATCHES.txt"
 )
 # New calib5 scripts that appear later are NOT picked up automatically: add a MAP line on purpose.
 # Not copied on purpose: sensitivity/results.csv, validation_dds3/table_lacapilla.csv and summary_by_role.csv
 # (they carry observed means/maxima); their scores are quoted in PROGRESS.md instead.
+# Also not copied: dam_refit/*.csv, *.json fits, eval_series.pkl, RESULTS.md / VALIDATION.md / SCREEN.md (CELEC series,
+# observed monthly means), fortran_check/ (CELEC forcing files); the scores are quoted in PROGRESS.md.
 
 for m in "${MAP[@]}"; do
   read -r dst src <<<"$m"
@@ -141,8 +172,9 @@ for t in $W/runs/spinup_2025090200/*.TBL; do
 done
 # patches: the live source trees' diffs + the new module
 S=$W/src
-for f in patches/wrf_hydro_nwm_public-v5.4.0.patch patches/wrf_hydro_gis_preprocessor.patch patches/module_rule_reservoir.F90; do
+for f in patches/wrf_hydro_nwm_public-v5.4.0.patch patches/wrf_hydro_gis_preprocessor.patch patches/module_rule_reservoir.F90 patches/module_rule_reservoir_rri4.patch; do
   case $f in
+    *rri4.patch) new=$(cd $W && diff -u src/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90 src_rri4/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90 || true) ;;
     *nwm_public*) new=$(git -C $S/wrf_hydro_nwm_public diff) ;;
     *gis_preprocessor*) new=$(git -C $S/wrf_hydro_gis_preprocessor diff) ;;
     *F90) new=$(cat $S/wrf_hydro_nwm_public/src/Routing/Reservoirs/Level_Pool/module_rule_reservoir.F90) ;;

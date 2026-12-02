@@ -4,6 +4,10 @@ Metrics: score5.metrics (KGE 2012 with gamma = CV ratio, as the calibration obje
 Sets: it010_0 rule / obsrel (dds3 best), it006_2 rule (archived rule-release stage-2 best), calib6 rule (RRI-style
 calibration on 2002/2003 GRDC, Deffi's rain), and RRI itself (operational RRI = Deffi's configuration, CHIRPS v3 rain,
 flood_v3 rule; rri/hindcast tables + the 2016-17 validation run) where its years exist.
+2026-12-01 (calib5/dam_refit): + it010_0_k20 / it010_0_k142 = it010_0 with the refit flood_v4 rule on build rri4
+(run_season5d.sh); + reservoir level skill vs CELEC (lev_rmse, lev_bias, lev_r, Jan-May, local days) and the 1-Jan level
+for every set with daily.csv; + table_pivot.csv (Jan-May La Capilla KGE, sets x seasons).
+2026-12-01 (dam_refit/SCREEN.md): + it010_0_v4cap = flood_v4 k20 parameters with rmax 410, k_up 50, k_down 0 (rri4 rebuilt).
 """
 import json, math, os, sys
 import numpy as np, pandas as pd
@@ -20,12 +24,16 @@ SRC = {  # set -> function(year) -> run dir
     "it010_0_obsrel": lambda y: f"{C5}/evals3/it010_0/y{y}" if y in CAL else f"{V}/it010_0_obsrel/y{y}",
     "it006_2_rule": lambda y: f"{C5}/archive_stage2_rule_20261130/evals2/it006_2/y{y}" if y in CAL else f"{V}/it006_2_rule/y{y}",
     "calib6_rule": lambda y: f"{V}/calib6_rule/y{y}",
+    "it010_0_k20": lambda y: f"{V}/it010_0_k20/y{y}",
+    "it010_0_k142": lambda y: f"{V}/it010_0_k142/y{y}",
+    "it010_0_v4cap": lambda y: f"{V}/it010_0_v4cap/y{y}",
 }
 LABEL = {"it010_0_rule": "it010_0, rule release", "it010_0_obsrel": "it010_0, observed release",
          "it006_2_rule": "it006_2 (old stage 2), rule", "calib6_rule": "calib6 (RRI-style calib), rule",
-         "RRI": "RRI (Deffi's config, CHIRPS)"}
-COL = {"it010_0_rule": "#2a78d6", "it010_0_obsrel": "#eb6834", "it006_2_rule": "#1baf7a", "calib6_rule": "#eda100",
-       "RRI": "#e87ba4"}
+         "RRI": "RRI (Deffi's config, CHIRPS)", "it010_0_k20": "it010_0, flood_v4 k=20",
+         "it010_0_k142": "it010_0, flood_v4 k=142", "it010_0_v4cap": "it010_0, flood_v4 cap 410 / k_up 50"}
+COL = {"it010_0_rule": "#2a78d6", "it010_0_k20": "#7b3fb8", "it010_0_v4cap": "#008080", "it010_0_k142": "#9c9a94", "it010_0_obsrel": "#eb6834",
+       "it006_2_rule": "#1baf7a", "calib6_rule": "#eda100", "RRI": "#e87ba4"}
 
 
 def windows(y):
@@ -70,6 +78,13 @@ def main():
                         mr = metrics(rr.obs_release, rr.sim_release)
                         row.update(rel_kge=mr["kge"], rel_r=mr["r"], rel_bias=mr["bias"], rel_mean_obs=mr["mean_obs"],
                                    rel_mean_sim=mr["mean_sim"])
+                    ll = dl[["obs_level", "sim_level"]].loc[a:b].dropna() if "sim_level" in dl else []
+                    if len(ll) > 30:
+                        dh = ll.sim_level - ll.obs_level
+                        row.update(lev_rmse=round(float(np.sqrt((dh ** 2).mean())), 3), lev_bias=round(float(dh.mean()), 3),
+                                   lev_r=round(float(np.corrcoef(ll.obs_level, ll.sim_level)[0, 1]), 3),
+                                   lev_jan1_sim=round(float(ll.sim_level.iloc[0]), 2),
+                                   lev_jan1_obs=round(float(ll.obs_level.iloc[0]), 2))
                     if "sim_level" in dl and w == "Jan-May":
                         row["max_level_sim"] = round(float(dl.sim_level.loc[:b].max()), 2)
                         row["max_level_obs"] = round(float(dl.obs_level.loc[:b].max()), 2)
@@ -90,8 +105,12 @@ def main():
         print(T.to_string(index=False))
     # per-set summaries (Jan-May only)
     J = T[T.window == "Jan-May"]
-    S = J.groupby(["set", "role"])[["kge", "r", "bias", "gamma", "nse", "peak_ratio", "nat_kge", "rel_kge"]].mean().round(3)
+    S = J.groupby(["set", "role"])[["kge", "r", "bias", "gamma", "nse", "peak_ratio", "nat_kge", "rel_kge", "lev_rmse",
+                                     "lev_bias"]].mean().round(3)
     print(S.to_string()); S.to_csv(f"{V}/summary_by_role.csv")
+    P = J.pivot(index="year", columns="set", values="kge").round(3)
+    P = P[[c for c in list(SRC) + ["RRI"] if c in P.columns]]; P.insert(0, "role", [ROLE[y] for y in P.index])
+    P.to_csv(f"{V}/table_pivot.csv"); print(P.to_string())
     figures(T, series, obs)
 
 
@@ -103,13 +122,13 @@ def figures(T, series, obs):
     for k, (y, a, b) in enumerate((("2017", "2016-11-30", "2017-05-31"), ("2026", "2025-11-01", "2026-11-03"))):
         x = ax[k]; o = obs.loc[a:b]
         x.plot(o.index, o.values, color="#0b0b0b", lw=2, label="CELEC observed")
-        for s in ("it010_0_rule", "it010_0_obsrel", "RRI"):
+        for s in ("it010_0_rule", "it010_0_k20", "it010_0_v4cap", "it010_0_obsrel", "RRI"):
             if (s, y) in series:
                 q = series[(s, y)].loc[a:b]
                 x.plot(q.index, q.values, color=COL[s], lw=1.6, label=LABEL[s], alpha=0.95)
         x.set_ylabel("La Capilla Q (m³/s)"); x.grid(axis="y", color="#e4e3df", lw=0.8)
         ttl = []
-        for s in ("it010_0_rule", "it010_0_obsrel", "RRI"):
+        for s in ("it010_0_rule", "it010_0_k20", "it010_0_v4cap", "it010_0_obsrel", "RRI"):
             r = T[(T.set == s) & (T.year == y) & (T.window == "Jan-May")]
             if len(r): ttl.append(f"{LABEL[s].split(',')[0] if s == 'RRI' else LABEL[s]}: KGE {r.kge.iloc[0]:.2f}")
         x.set_title(f"{y} ({'validation' if y == '2017' else 'test'}) — Jan–May " + " | ".join(ttl), loc="left", fontsize=10)
@@ -117,7 +136,7 @@ def figures(T, series, obs):
     fig.savefig(f"{V}/lacapilla_2017_2026.png", dpi=150); plt.close(fig)
     # 2. per-season KGE bars (Jan-May)
     J = T[T.window == "Jan-May"]; sets = [s for s in COL if s in set(J.set)]
-    fig, x = plt.subplots(figsize=(12, 4.8), constrained_layout=True); w = 0.8 / len(sets)
+    fig, x = plt.subplots(figsize=(13, 5.0), constrained_layout=True); w = 0.84 / len(sets)
     for i, s in enumerate(sets):
         vals = [J[(J.set == s) & (J.year == y)].kge.iloc[0] if len(J[(J.set == s) & (J.year == y)]) else np.nan for y in YEARS]
         x.bar(np.arange(len(YEARS)) + (i - (len(sets) - 1) / 2) * w, np.clip(vals, -1, None), w * 0.92, color=COL[s],
@@ -125,7 +144,7 @@ def figures(T, series, obs):
     x.axhline(0, color="#52514e", lw=0.8)
     x.set_xticks(range(len(YEARS)), [f"{y}\n{ROLE[y]}" for y in YEARS])
     x.set_ylabel("La Capilla KGE (Jan–May, local days)"); x.set_ylim(-1, 1); x.grid(axis="y", color="#e4e3df", lw=0.8)
-    x.legend(ncol=3, frameon=False, fontsize=9, loc="lower left")
+    x.legend(ncol=4, frameon=False, fontsize=8.5, loc="lower left")
     x.set_title("Bars clipped at −1. RRI shown only for years its hindcast has finished.", loc="left", fontsize=9,
                 color="#52514e")
     fig.savefig(f"{V}/kge_bars.png", dpi=150); plt.close(fig)
