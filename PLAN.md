@@ -98,9 +98,13 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
 12. **Dam release rule (added 2026-12-01).** Validation showed that with the dam on its rule every calibration and
     WRF-RRI Hydro tie at about 0.45 KGE at La Capilla, while the observed release lifts the PARDIG calibration to 0.55
     (validation) and 0.87 (2026 test). The rule is the bottleneck. Next: re-fit the release rule to CELEC 2013–2026
-    (`calib5/dam_refit/`; done offline 2026-12-01: flood_v4, a monthly target level with a weak level
-    response, estimated La Capilla validation KGE 0.40 → 0.45; to be confirmed in WRF-Hydro with an rri4 build) or use forecast-informed releases, then validate the stage-2 best with
-    the new rule. Round 5 stays in operations until then.
+    (`calib5/dam_refit/`, step 14) or use forecast-informed releases, then validate the stage-2 best with the new rule.
+    - *Done 2026-12-01:* offline refit (flood_v4, a monthly target level with a level response), then coupled runs on a
+      new rri4 build. The k20 refit failed the promotion bar on 2022. The capped, one-sided variant **`v4cap`** (rmax
+      410 m³/s, `level_response 50` above the target, `level_response_below 0`) passes: La Capilla validation mean
+      0.40 → 0.48, 2018 0.215, 2022 0.557. It gives up reservoir level and spill timing.
+    - *Next, awaiting Steve:* an unpublished side-by-side ops trial of rri4 + `v4cap` next to production. Round 5 and the
+      flood_v3 rule stay in operations until Steve decides to switch.
 
 ## WRF-RRI Hydro reference setup (what "match Deffi's" means)
 

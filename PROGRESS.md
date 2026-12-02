@@ -2,7 +2,7 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-01 13:15Z)
+## Current status (2026-12-02 03:25Z)
 
 **PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
 observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
@@ -15,14 +15,70 @@ dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule
 **RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): COMPLETE (2026-11-30 12:52Z).** Objective
 0.938 → 0.695 (`it010_0`).
 
-**Dam-rule refit: DONE OFFLINE (12:19Z), not yet run in WRF-Hydro.** The rule fails at the seasonal scale. A refit with a
-monthly target level (flood_v4, weak response k = 20) is estimated to raise La Capilla validation KGE from 0.40 to 0.45.
+**The Daule-Peripa release rule refit: TESTED IN WRF-HYDRO, a variant PASSES the promotion bar (1 Dec 19:20Z).** The k20 refit
+(flood_v4) raised La Capilla validation KGE from 0.399 to 0.446 but failed the bar on 2022. The capped, one-sided
+variant **`v4cap`** passes: validation mean **0.482**, 2018 0.215, 2022 0.557; on RRI's 7 seasons 0.543 against RRI 0.457.
+It costs reservoir realism (level RMSE 1.49 m, bias −0.72 m; spill onset late or absent).
 
 **Operations:** unchanged, round 5 (`wrfhydro/ops`). The 00Z 1 Dec cycle ran 10/10 members.
 
-**Next (proposed, not run):** build a v4 rule module on a copy of the source tree and rerun the 10 validation seasons with
-the refit rule (~1 h). `it010_0` is the candidate parameter set;
-switching operations is Steve's decision.
+**Next (proposed, awaiting Steve):** an unpublished side-by-side ops trial of rri4 + `v4cap` next to production
+(checklist in the live `calib5/dam_refit/SCREEN.md` §6). `it010_0` is the candidate parameter set; switching operations is
+Steve's decision.
+
+## 2026-12-01 19:20Z: the refit Daule-Peripa release rule in WRF-Hydro; the capped, one-sided variant `v4cap` passes
+
+- **What:** the coupled test of the offline refit (Steve: "go ahead with the wrf-hydro stuff"), then a capped-ceiling
+  screen (Steve: "Should I run the capped-ceiling screen? yes"). Operations, the shared source tree and the rri2 build
+  are untouched, and no rule was installed anywhere live.
+  - **Build `v5.4.0-spatial-rri4`** (`build_rri4.sh`, Slurm jobs 1248086 and, after the new key, 1248494 on `node`) from a
+    *copy* of the source tree (`src_rri4`). It adds the flood_v4 keys `target_level` and `level_response`, then the
+    optional `level_response_below` (one-sided response). Without the keys, rri4 reproduces rri2 byte for byte (2019
+    season, `frxst_pts_out.txt`). The module matches `rule_mirror.py` / `asym.py` within 2 × 10⁻⁴ m³/s.
+  - **Coupled sets** (`run_season5d.sh` through `validate.py`; the same pardigreg22 forcing, dry cold start, S0_clim and
+    `it010_0` domain as the rule runs): `it010_0_k20`, `it010_0_k142` and `it010_0_v4cap`, 10 seasons each. v4cap ran as
+    10 jobs (1248503–1248514), 33–55 min each. The v4 keys were logged in every run.
+  - **Offline screen** (`screen.py`, anchored on the coupled k20 runs; it reproduces the coupled rule and k142 sets within
+    0.010 per season). A cap alone or the one-sided response alone fails on 2022. Refits with the cap fixed were worse
+    (validation mean 0.32–0.41; `fit_cap.py`, job 1248490). The cap plus the one-sided response passes over rmax
+    375–460 × k_up 20–100.
+  - **Chosen `v4cap`**: the k20 parameters with rmax 410 m³/s (CELEC turbine capacity), `level_response 50` above the
+    target and `level_response_below 0` (never cut the release below the target).
+- **Result** (La Capilla, 1 Jan – 31 May, local days, KGE):
+
+  | Rule | Validation mean (5) | Calibration mean (4) | 2026 test | All 10 | 2018 | 2022 | RRI's 7 seasons |
+  |---|---|---|---|---|---|---|---|
+  | current flood_v3 | 0.399 | 0.545 | 0.550 | 0.472 | 0.205 | 0.542 | 0.453 |
+  | flood_v4 k = 20 | 0.446 | 0.598 | 0.648 | 0.527 | 0.179 | **0.427** | 0.524 |
+  | flood_v4 k = 142 | 0.332 | 0.531 | 0.812 | 0.460 | 0.057 | 0.136 | 0.455 |
+  | **`v4cap`** | **0.482** | **0.609** | 0.560 | **0.540** | **0.215** | **0.557** | **0.543** |
+  | WRF-RRI Hydro (CHIRPS) | | | | | 0.253 | – | 0.457 |
+
+  - **Promotion bar** (validation mean ≥ 0.44; 2018 and 2022 drop ≤ 0.05 from the rule):
+    - k20 **fails** on 2022 alone (0.427 vs 0.542). The late model inflow leaves the reservoir below the target in
+      February, so k20 cuts the release; then the refit rmax of 587 m³/s passes the March peak.
+    - k142 fails all three conditions.
+    - **`v4cap` passes** with margins 0.042 / 0.060 / 0.065. The offline estimate was within 0.004 in every season.
+  - `v4cap` beats the current rule in all 10 seasons. It is below k20 in 2020 (−0.03), 2021 (−0.04) and 2026 (−0.09).
+  - **Reservoir vs CELEC** (Jan–May, means of 10 seasons; rule / k20 / v4cap):
+    - release KGE 0.26 / 0.38 / 0.34;
+    - level RMSE 1.55 / 1.25 / 1.49 m; v4cap level bias −0.72 m (−2.5 m in 2018);
+    - spill hit rate 0.40 / 0.67 / 0.29. v4cap opens the spillway 4–12 weeks after CELEC, and not at all in 2018, 2020
+      and 2026.
+  - In short, v4cap improves the downstream flow at the cost of storage and spill timing. The model's late inflow is the
+    reason both cannot be had together.
+- **Runtime / resources:** 30 coupled seasons plus 2 regression seasons, 1 node (20 ranks, 48 GB) each, about 35–55 min;
+  2 builds; offline fits and screens of 5–15 min.
+- **Next (proposed, awaiting Steve):** **not installed in operations.** The proposed next step is an unpublished
+  side-by-side ops trial: rri4 + `v4cap` in a separate test tree next to production, over at least one cycle (preferably a
+  wet week). Before any switch, Steve has to accept the reservoir trade-off and the lower 2026 score. Never put the
+  `v4cap` keys in front of rri2: it skips them silently and would run an untested rule.
+- **Files:** live `calib5/dam_refit/` (`VALIDATION.md`, `SCREEN.md`), `calib5/run_season5d.sh`, `build/build_rri4.sh`,
+  `src_rri4/`. New here: [step 14](steps/14_dam_rule_refit/) (the rule mirror, fit and screen scripts,
+  `run_season5d.sh`, the three rule files, `fig_coupled_level.png`), `steps/03_model_build/build_rri4.sh` and
+  `PATCHES_rri4.txt`, and `patches/module_rule_reservoir_rri4.patch`. All are in `sync.sh`. The updated
+  `validate.py`, `analyze.py`, `kge_bars.png` and `lacapilla_2017_2026.png` are in step 13. The score tables, fits and
+  write-ups stay on keeling (CELEC series and observed means).
 
 ## 2026-12-01 12:19Z: offline refit of the Daule-Peripa release rule
 
