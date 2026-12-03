@@ -2,7 +2,7 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-02 12:50Z)
+## Current status (2026-12-03 12:50Z)
 
 **PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
 observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
@@ -20,13 +20,82 @@ dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule
 variant **`v4cap`** passes: validation mean **0.482**, 2018 0.215, 2022 0.557; on RRI's 7 seasons 0.543 against RRI 0.457.
 It costs reservoir realism (level RMSE 1.49 m, bias −0.72 m; spill onset late or absent).
 
-**Operations:** unchanged, round 5 (`wrfhydro/ops`); `v4cap` is not installed. The 12Z 1 Dec cycle (done 01:26Z 2 Dec)
-and the 00Z 2 Dec cycle (05:45–10:58Z) each ran 10/10 members, 10/10 raw, inundation and publishing OK. The analysis
-advanced to 00Z 2 Dec at 07:37Z.
+**Operations:** unchanged, round 5 (`wrfhydro/ops`); `v4cap` is not installed in production. The 12Z 2 Dec cycle
+finished 10/10 at 00:48Z 3 Dec, about 6.5 h late, because the controller `wrfh_ctl` sat in a Slurm hold. The 00Z 3 Dec
+cycle had 9/10 members by 10:47Z (`ifs-mpascp` still pending). The analysis advanced to 00Z 3 Dec at 07:38Z.
 
-**Next (proposed, awaiting Steve):** an unpublished side-by-side ops trial of rri4 + `v4cap` next to production
-(checklist in the live `calib5/dam_refit/SCREEN.md` §6). `it010_0` is the candidate parameter set; switching operations is
-Steve's decision.
+**v4cap side-by-side ops trial: RUNNING since 2 Dec 15:56Z (Steve approved), unpublished** (`wrfhydro/ops_trial_v4cap/`).
+It has compared 4 cycles so far: 1 Dec 00Z, 2 Dec 00Z, 2 Dec 12Z and 3 Dec 00Z (9/10). The ensemble-mean La Capilla peak
+changed by −24 to +8 m³/s with the same lead time. Release was 5–11 m³/s higher, the end level within 0.01 m, and the
+reservoir stayed sane (83.98–84.19 m). All checks are clean: same forcing and no reach changes outside the dam reaches. The
+CELEC record ends 2026-11-04, so no forecast can be scored against observations yet.
+
+**Next:** keep the trial running to ≥ 8–10 cycles, then Steve decides on promotion (criteria in the trial README).
+`it010_0` remains the candidate parameter set; switching operations is Steve's decision.
+
+## 2026-12-03 12:50Z: v4cap ops trial running (4 cycles compared); production caught up after a Slurm hold; coastline-channel test dropped
+
+- **What:** the update since b9b0f0d (2 Dec 12:48Z). There were no calibration runs: `calib5/dds_log.csv` and
+  `calib5/logs/` are unchanged since 30 Nov and 1 Dec, there is no new `score.json`, and `calib6` is unchanged.
+  `sync.sh` copied nothing. The only calibration-tree change is a new section at the end of `calib5/DESIGN.md`, which
+  records the start of the trial.
+- **v4cap side-by-side ops trial** (Steve: "the side-by-side trial of the v4cap dam rule"; step 5 of `SCREEN.md` §6).
+  - **Setup:** started 2 Dec 15:56Z in `wrfhydro/ops_trial_v4cap/`. Every regular production member is rerun on
+    build `v5.4.0-spatial-rri4` with `reservoir_rule_v4cap.txt`.
+  - **Shared with production:** domain c4r5, the analysis restart, RRI's reservoir start (`init_storage_m3` +
+    `init_hist`), the pinned QM table and the forcing chain.
+  - **Not run:** raw-rain twins. **Not published:** nothing from the trial is written to the web.
+  - **How it runs:** controller `wrfh_trial` every 15 min; worker `wrfh_trialw` on 1 node with 20 ranks, about 11 min
+    per 10-member cycle. Kill switch: `STOP` (not present).
+  - **Test cycle 2026120200 (job 1251818):** the controls (rri2 + production rule) reproduce production's `flow.npz`
+    exactly, and the production manifests are unchanged before and after.
+  - **Comparison by cycle** (`summary.csv`; ensemble mean over the 82 h forecast window; production → trial):
+
+    | Cycle | Members | La Capilla peak (m³/s) | Δ peak | Release mean (m³/s) | Release max | Level end (m) | Spill h |
+    |---|---|---|---|---|---|---|---|
+    | 2026120100 | 10 | 978 → 986 | +8 | 420 → 427 | 425 → 436 | 83.995 → 83.985 | 72 → 82 |
+    | 2026120200 | 10 | 1,276 → 1,251 | −24 | 493 → 498 | 505 → 523 | 84.185 → 84.188 | 82 → 82 |
+    | 2026120212 | 10 | 1,162 → 1,141 | −21 | 488 → 495 | 494 → 505 | 84.162 → 84.165 | 82 → 82 |
+    | 2026120300 | 9 | 1,055 → 1,043 | −13 | 484 → 495 | 493 → 503 | 84.124 → 84.124 | 82 → 82 |
+
+    - The peak lead time is unchanged in every cycle.
+    - `same_forcing` is True in every cycle and `reaches_differ_outside_dam` is 0. In every member, the 36 reaches that
+      change all lie within the 48 dam and downstream rows.
+    - Levels stay at 83.98–84.19 m, inside the 70–85.5 m sanity band.
+    - **CELEC days: 0.** The keeling CELEC file ends 2026-11-04, so nothing can be scored against observations yet.
+  - **2026120112:** all 10 members ran and passed the checks, but the comparison step failed (job 1251855) with a
+    `ValueError` in `trial.py _ens`, because the members' series have different lengths. The cycle has no
+    `compare.csv` and no summary row. It is not yet fixed, and it does not affect the members or production.
+  - **Promotion criteria** (trial README; Steve decides):
+    - ≥ 8–10 cycles, preferably including a wet spell;
+    - La Capilla no worse;
+    - sane levels and releases;
+    - zero cases of mismatched forcing or flow changes outside the dam reaches;
+    - Steve's `SCREEN.md` §6.1 decisions.
+  - **Status:** 4 of the 8–10 cycles needed have been compared.
+- **Operations** (`wrfhydro/ops/logs/wrfh_ops.log`, round 5, unchanged):
+  - **12Z 2 Dec:**
+    - Members 1–2 (GFS) finished at 17:54Z.
+    - Controller job 1252077 (`wrfh_ctl`), submitted at about 18:34Z, then sat in a Slurm hold until 00:29Z 3 Dec.
+      sacct records the reason as `JobHeldUser`. The hold was reported as "user env retrieval failed" and released
+      by Steve, but these logs do not show that message.
+    - Catch-up worker 1253002 then ran the other 8 members and 8 raw twins at 00:29–00:48Z. The cycle finished 10/10
+      about 6.5 h late, with inundation, the tablero-test publish and the /hidro/ deploy OK.
+    - The trial waited for production and finished its own 12Z 2 Dec run at 00:53Z.
+  - **00Z 3 Dec:**
+    - 9/10 members and 9/10 raw at 05:58–10:47Z; `ifs-mpascp` had not arrived at 12:45Z.
+    - The trial gate closed once while production was pending (10:24Z), as designed.
+  - **Analysis:** advanced 2 Dec → 3 Dec at 07:38Z (rain 16.6 mm, model 13 s).
+- **Tested, not adopted: extending the model channels to the HydroSHEDS coastline** (`wrfhydro/domain_coastfix`).
+  - The model river network already ends at the model sea mask.
+  - Burning extra channels to the coast broke the routing topology: WRF-Hydro stopped with a `READ_ROUTEDIM` error.
+  - The test copy was deleted on 3 Dec. The production domain `calib4/domains/full_pd_c4r5` is untouched (files dated
+    29 Nov).
+  - The plan does not change.
+- **Next:** let the trial reach ≥ 8–10 cycles and then decide on promotion (Steve). Fix the comparison of mixed-length
+  members in `trial.py` so that 2026120112 gets a row. Score against CELEC once a newer file arrives.
+- **Files:** live `wrfhydro/ops_trial_v4cap/` (README.md, trial.py, ctl.sh, job.sh, summary.csv). It is not yet in
+  `sync.sh`.
 
 ## 2026-12-02 12:50Z: no calibration changes; operations ran the 12Z 1 Dec and 00Z 2 Dec cycles
 
