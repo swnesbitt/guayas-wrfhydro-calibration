@@ -60,19 +60,21 @@ v4cap is tuned for flow below the dam, not for the reservoir itself.
 - **Use:** La Capilla and downstream flows from v4cap are the product. Its reservoir level and spill dates should not
   be presented as a forecast of dam operations.
 
-## Side-by-side operational trial (2–3 December)
+## Side-by-side operational trial (cycles 30 Nov–3 Dec, run 2–3 December)
 Before the switch, every production member was rerun with v4cap. The trial kept everything else identical: the same
 forcing, the same starting land state, and the same RRI reservoir state. Ensemble-mean results, 10 members per cycle:
 
 | Cycle | La Capilla peak, flood_v3 → v4cap (m³/s) | Peak timing | Mean release (m³/s) | Spill hours |
 |---|---|---|---|---|
+| 00Z 30 Nov | 1202 → 1233 | same | 402 → 410 | – |
+| 12Z 30 Nov | 1021 → 1025 | same | 422 → 426 | – |
 | 00Z 1 Dec | 978 → 986 | same | 420 → 427 | 72 → 82 |
 | 12Z 1 Dec | 1167 → 1143 | same | 472 → 472 | 82 → 70 |
 | 00Z 2 Dec | 1276 → 1251 | same | 493 → 498 | 82 → 82 |
 | 12Z 2 Dec | 1162 → 1141 | same | 488 → 495 | 82 → 82 |
 | 00Z 3 Dec | 1057 → 1044 | same | 486 → 497 | 82 → 82 |
 
-- **Effect inside an 82-hour forecast:** small and consistent. La Capilla peaks change by −24 to +8 m³/s with the same
+- **Effect inside an 82-hour forecast:** small and consistent. La Capilla peaks change by −24 to +31 m³/s with the same
   timing, releases are 0–11 m³/s higher, and end levels are within 0.02 m.
 - **Setup checks:** every trial member was confirmed to use the same forcing and the same namelists as its production
   member, with a rule file that differs only in the rule line and the v4 keys.

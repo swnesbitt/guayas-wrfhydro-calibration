@@ -103,8 +103,8 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
       new rri4 build. The k20 refit failed the promotion bar on 2022. The capped, one-sided variant **`v4cap`** (rmax
       410 m³/s, `level_response 50` above the target, `level_response_below 0`) passes: La Capilla validation mean
       0.40 → 0.48, 2018 0.215, 2022 0.557. It gives up reservoir level and spill timing.
-    - *Done 2026-12-02/03:* unpublished side-by-side ops trial of rri4 + `v4cap` next to production (5 comparable
-      cycles: La Capilla peak −24 to +8 m³/s, same timing).
+    - *Done 2026-12-02/03:* unpublished side-by-side ops trial of rri4 + `v4cap` next to production (7 comparable
+      cycles: La Capilla peak −24 to +31 m³/s, same timing).
     - *Decided 2026-12-03 (Steve: a wet year):* operations switch to rri4 + `v4cap` between the 12Z 3 Dec and
       00Z 4 Dec cycles. Write-up: `notes/2026-12-03-dam-rule-v4cap.md`. Round 5 parameters unchanged; RRI keeps flood_v3.
 
