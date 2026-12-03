@@ -2,6 +2,14 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
+## 2026-12-03 (evening): dam rule switch to v4cap
+- Steve approved switching WRF-Hydro operations to the `v4cap` Daule-Peripa rule (rri4 build), citing a wet
+  year. The switch is scheduled between the 12Z 3 Dec and 00Z 4 Dec cycles; rollback script kept. Write-up with the
+  validation table, the reservoir-realism trade-off and the ops trial: `notes/2026-12-03-dam-rule-v4cap.md`.
+- The trial comparison now aligns members on common hours (the 12Z 1 Dec crash is fixed and that cycle is compared).
+- Trial cycles before 00Z 30 Nov were backfilled but are not like-for-like (production ran them on the pre-c4r5 domain
+  and from restarts rebuilt on 29 Nov 21:09Z); they are excluded.
+
 ## Current status (2026-12-03 12:50Z)
 
 **PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
