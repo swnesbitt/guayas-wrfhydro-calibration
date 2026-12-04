@@ -34,7 +34,7 @@ the season WRF-RRI Hydro was checked on.
 
 ## Steps (see `steps/` for commands)
 
-Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibration; item 10 is the RRI calibration; item 11 compares them; item 12 is the dam rule.
+Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibration; item 10 is the RRI calibration; item 11 compares them; item 12 is the dam rule; item 13 is the choice of parameter set; item 14 is what comes next.
 
 1. **Regional PARDIG factor (step 01).**
    - Station gauge/PARDIG Jan–May ratios come from the QC'd CELEC and INAMHI gauges: 54 stations with at least 365 valid days.
@@ -107,6 +107,23 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
       cycles: La Capilla peak −24 to +31 m³/s, same timing).
     - *Decided 2026-12-03 (Steve: a wet year):* operations switch to rri4 + `v4cap` between the 12Z 3 Dec and
       00Z 4 Dec cycles. Write-up: `notes/2026-12-03-dam-rule-v4cap.md`. Round 5 parameters unchanged; RRI keeps flood_v3.
+    - *Done 2026-12-04:* the switch took effect at ~11:25Z 4 Dec. A sed bug in `switch_v4cap.sh` had made the 3 Dec
+      attempt a no-op. Production now runs round 5 + rri4 + `v4cap`; the first v4cap cycle was 06Z 4 Dec.
+13. **Candidate parameter set: round 5 (decided 2026-12-04).** Round 5 (the parameters already in operations,
+    `calib4/domains/full_pd_c4r5`) was run on the same 10-season bar as the two calibrations.
+    - La Capilla Jan–May KGE, mean of all 10: round 5 + v4cap **0.622**, round 5 + rule 0.558, PARDIG `it010_0` +
+      v4cap 0.540, `it010_0` + rule 0.472. WRF-RRI Hydro scores 0.469 on its 9 seasons.
+    - Round 5 + v4cap is the chosen configuration; `it010_0` is no longer the candidate.
+    - The PARDIG and RRI calibrations stay documented as a method, and as the comparison.
+    - Known weakness: wet-year peaks (max-flow ratio 2.0–2.5 in 2023 and 2025).
+14. **Next (step 15):**
+    - **River climatology.** A continuous 2016 → now round 5 + v4cap reanalysis on regional gauge-scaled PARDIG
+      (`wrfhydro/reanalysis_r5v4cap/`). It gives model-native percentiles and 2/5/10-year return levels per reach
+      (baseline 2017–2025) for the Tablero.
+    - **Analysis record for the RRI coupling.** A round 5 + v4cap analysis from 1 Oct 2026 for Deffi's coupling
+      (`wrfhydro/hindcast_r5v4cap/`). The analysis is done; member forecasts await approval.
+    - **A better reservoir release.** Either the CELEC real-time release feed in operations, or a further rule refit
+      aimed at wet-year peaks.
 
 ## WRF-RRI Hydro reference setup (what "match Deffi's" means)
 

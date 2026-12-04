@@ -19,6 +19,8 @@ parameter sets, in priority order, gated like dds5_lower2.py:
   7. rri4b_regress   the k20 file, 2019 only: frxst must be byte-identical to it010_0_k20/y2019 (old rri4 exe)
   8. it010_0_v4cap   dam_refit/reservoir_rule_refit_cap.txt (k20 parameters, rmax 410, k_up 50, k_down 0), all 10
      python -I validate.py rri4b_regress it010_0_v4cap
+2026-12-04: 9. r5_rule / 10. r5_v4cap  production round-5 domain (calib4/domains/full_pd_c4r5), rule (rri2) and v4cap (rri4),
+  all 10 seasons:   python -I validate.py r5_rule r5_v4cap
 Seasons file: validation_dds3/years5_val.json (= years5_22.json; 2026 runs to 2026-11-04 23Z, CELEC's last day).
 Jobs wrfh_cal5V_<set>_<Y>; at most 12 wrfh_cal5*/wrfh_sens* jobs; snesbitt's nodes on `node` <= 17; no submission while
 a production job is pending on node; SLURM_* stripped; `node` only (never elnino-ec). Resumable: seasons with
@@ -38,6 +40,7 @@ SETS = [  # name, domain, script, years
     ("it010_0_obsrel", f"{C5}/evals3/it010_0/DOMAIN", f"{C5}/run_season5c.sh", VAL),
 ]
 DR = f"{C5}/dam_refit"
+R5 = "/data/elnino-ec/a/snesbitt/wrfhydro/calib4/domains/full_pd_c4r5"
 SETS_V4 = [  # name, domain, script, years, extra args after YEARS_JSON
     ("rri4_regress", f"{C5}/evals3/it010_0/DOMAIN", f"{C5}/run_season5d.sh", ["2019"], ["-"]),
     ("it010_0_k20", f"{C5}/evals3/it010_0/DOMAIN", f"{C5}/run_season5d.sh", VAL + CAL, [f"{DR}/reservoir_rule_refit.txt"]),
@@ -46,6 +49,9 @@ SETS_V4 = [  # name, domain, script, years, extra args after YEARS_JSON
     # 2026-12-01 capped-ceiling screen (dam_refit/SCREEN.md), rri4 REBUILT with the optional level_response_below key:
     ("rri4b_regress", f"{C5}/evals3/it010_0/DOMAIN", f"{C5}/run_season5d.sh", ["2019"], [f"{DR}/reservoir_rule_refit.txt"]),
     ("it010_0_v4cap", f"{C5}/evals3/it010_0/DOMAIN", f"{C5}/run_season5d.sh", VAL + CAL, [f"{DR}/reservoir_rule_refit_cap.txt"]),
+    # 2026-12-04 (Steve: "yes"): production round-5 parameters (calib4 full_pd_c4r5, ops common.DOMAIN) on the same bar
+    ("r5_rule", f"{R5}", f"{C5}/run_season5b.sh", VAL + CAL, []),
+    ("r5_v4cap", f"{R5}", f"{C5}/run_season5d.sh", VAL + CAL, [f"{DR}/reservoir_rule_refit_cap.txt"]),
 ]
 
 

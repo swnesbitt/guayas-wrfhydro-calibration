@@ -27,13 +27,16 @@ SRC = {  # set -> function(year) -> run dir
     "it010_0_k20": lambda y: f"{V}/it010_0_k20/y{y}",
     "it010_0_k142": lambda y: f"{V}/it010_0_k142/y{y}",
     "it010_0_v4cap": lambda y: f"{V}/it010_0_v4cap/y{y}",
+    "r5_rule": lambda y: f"{V}/r5_rule/y{y}",       # 2026-12-04: production round-5 (calib4 full_pd_c4r5)
+    "r5_v4cap": lambda y: f"{V}/r5_v4cap/y{y}",
 }
 LABEL = {"it010_0_rule": "it010_0, rule release", "it010_0_obsrel": "it010_0, observed release",
          "it006_2_rule": "it006_2 (old stage 2), rule", "calib6_rule": "calib6 (RRI-style calib), rule",
          "RRI": "RRI (Deffi's config, CHIRPS)", "it010_0_k20": "it010_0, flood_v4 k=20",
-         "it010_0_k142": "it010_0, flood_v4 k=142", "it010_0_v4cap": "it010_0, flood_v4 cap 410 / k_up 50"}
+         "it010_0_k142": "it010_0, flood_v4 k=142", "it010_0_v4cap": "it010_0, flood_v4 cap 410 / k_up 50",
+         "r5_rule": "round 5 (production), rule release", "r5_v4cap": "round 5 (production), v4cap"}
 COL = {"it010_0_rule": "#2a78d6", "it010_0_k20": "#7b3fb8", "it010_0_v4cap": "#008080", "it010_0_k142": "#9c9a94", "it010_0_obsrel": "#eb6834",
-       "it006_2_rule": "#1baf7a", "calib6_rule": "#eda100", "RRI": "#e87ba4"}
+       "it006_2_rule": "#1baf7a", "calib6_rule": "#eda100", "RRI": "#e87ba4", "r5_rule": "#5a5a5a", "r5_v4cap": "#b8471f"}
 
 
 def windows(y):

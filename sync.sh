@@ -151,12 +151,23 @@ MAP=(
   "steps/14_dam_rule_refit/run_season5d.sh                 $W/calib5/run_season5d.sh"
   "steps/03_model_build/build_rri4.sh                $W/build/build_rri4.sh"
   "steps/03_model_build/PATCHES_rri4.txt             $W/src_rri4/PATCHES.txt"
+  # step 15: round 5 + v4cap runs, 2026-12-04 (the configuration production uses since 4 Dec 11:25Z)
+  "steps/15_r5v4cap_runs/hindcast/hindcast.py        $W/hindcast_r5v4cap/hindcast.py"
+  "steps/15_r5v4cap_runs/hindcast/ctl.sh             $W/hindcast_r5v4cap/ctl.sh"
+  "steps/15_r5v4cap_runs/hindcast/job.sh             $W/hindcast_r5v4cap/job.sh"
+  "steps/15_r5v4cap_runs/reanalysis/reanalysis.py    $W/reanalysis_r5v4cap/reanalysis.py"
+  "steps/15_r5v4cap_runs/reanalysis/job.sh           $W/reanalysis_r5v4cap/job.sh"
+  "steps/15_r5v4cap_runs/reanalysis/clim.py          $W/reanalysis_r5v4cap/clim/clim.py"
 )
 # New calib5 scripts that appear later are NOT picked up automatically: add a MAP line on purpose.
 # Not copied on purpose: sensitivity/results.csv, validation_dds3/table_lacapilla.csv and summary_by_role.csv
 # (they carry observed means/maxima); their scores are quoted in PROGRESS.md instead.
 # Also not copied: dam_refit/*.csv, *.json fits, eval_series.pkl, RESULTS.md / VALIDATION.md / SCREEN.md (CELEC series,
 # observed monthly means), fortran_check/ (CELEC forcing files); the scores are quoted in PROGRESS.md.
+# Step 15 copies scripts only: the hindcast/reanalysis outputs (flow/, lake/, restarts/, sanity_lacapilla.csv,
+# clim/lacapilla.csv, clim/sanity.json) stay on keeling. ops_shadow_c5v4/ (calib5 + v4cap shadow chain, dropped and
+# paused 2026-12-04) and the production ops tree (wrfhydro/ops) are not copied; the v4cap rule file is
+# steps/14_dam_rule_refit/reservoir_rule_refit_cap.txt (same md5 as ops/rule/reservoir_rule_v4cap.txt).
 
 for m in "${MAP[@]}"; do
   read -r dst src <<<"$m"

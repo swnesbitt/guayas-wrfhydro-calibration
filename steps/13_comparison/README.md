@@ -12,6 +12,13 @@ La Capilla Jan–May mean KGE, validation / 2026 test: rule 0.40 / 0.55, observe
 every calibration ties WRF-RRI Hydro at about 0.45 on the shared seasons: the dam rule is the bottleneck.
 Numbers per season in PROGRESS.md (2026-12-01). The score tables stay on keeling (they hold observed means and maxima).
 
+## Round 5 on the same bar (`validation_dds3/`, 2026-12-04)
+
+`validate.py` and `analyze.py` gained two sets on the round-5 domain that operations use (`calib4/domains/full_pd_c4r5`):
+`r5_rule` (rri2, flood_v3) and `r5_v4cap` (rri4, `v4cap`). Same cold start, forcing and seasons as the sets above.
+La Capilla Jan–May KGE, mean of all 10 seasons: r5_v4cap **0.622**, r5_rule 0.558, it010_0_v4cap 0.540, it010_0_rule
+0.472; WRF-RRI Hydro 0.469 on its 9 seasons. Round 5 + v4cap is the chosen configuration (PROGRESS.md, 2026-12-04).
+
 ## Plan: compare the RRI calibration and the PARDIG calibration with WRF-RRI Hydro
 
 For the best set of each calibration (PARDIG: upper then lower zone chained with `apply_zone5`; RRI: whole domain):

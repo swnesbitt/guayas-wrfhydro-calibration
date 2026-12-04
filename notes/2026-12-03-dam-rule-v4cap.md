@@ -1,5 +1,10 @@
 # Daule-Peripa dam rule: switch from flood_v3 to v4cap (3 December 2026)
 
+> **Update 2026-12-04.** The 3 Dec switch did not take effect. `switch_v4cap.sh` used `#` as its sed delimiter, and the
+> replacement text contains `#` comments. The delimiter is now `|`. Production switched at ~11:25Z 4 Dec, so the 00Z
+> 4 Dec cycle still ran flood_v3 and 06Z 4 Dec was the first v4cap cycle. The validation on round 5 is in PROGRESS.md
+> (2026-12-04): round 5 + v4cap scores 0.622 mean La Capilla KGE over 10 seasons.
+
 **Decision.** WRF-Hydro operations switch the Daule-Peripa release rule from `flood_v3` (the rule shared with
 WRF-RRI Hydro) to the refit, capped, one-sided rule **`v4cap`**. Steve Nesbitt approved the switch on 3 December 2026,
 noting that this is a wet year, the kind of season in which v4cap does best. The switch happens between the 12Z

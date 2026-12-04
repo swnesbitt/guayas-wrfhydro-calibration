@@ -25,7 +25,7 @@ Both rest on the same groundwork:
 | [PLAN.md](PLAN.md) | the plan for both calibrations and the reasoning behind it, with open questions |
 | [PROGRESS.md](PROGRESS.md) | dated log with numbers, newest first. **Current status is at the top** |
 | [DATA.md](DATA.md) | every input: source, period, how to get it, license. Private-data rules |
-| [steps/](steps/) | 13 numbered steps, each a folder with a README (purpose, inputs, commands, Slurm resources, runtime, outputs, checks) and its scripts |
+| [steps/](steps/) | 15 numbered steps, each a folder with a README (purpose, inputs, commands, Slurm resources, runtime, outputs, checks) and its scripts |
 | [patches/](patches/) | the WRF-Hydro and GIS preprocessor patches and the new rule-reservoir module |
 | [results/](results/) | scores, observed vs simulated hydrograph plots (`results/hydrographs/`), the PARDIG factor and figures |
 | [paths.md](paths.md) | every hard-coded keeling path and what to change it to |
@@ -90,13 +90,19 @@ other and with WRF-RRI Hydro (Steve Nesbitt, 2026-11-30: *"do 1 and 2 and compar
 
 | Step | Folder | What it produces | Time |
 |---|---|---|---|
-| 13 | [`13_comparison`](steps/13_comparison/) | RRI calibration vs PARDIG calibration vs WRF-RRI Hydro vs round 5 (in operations) on 2017, 2002–2003, 2018–2024 and 2026 (**planned**) | ~1–2 h |
+| 13 | [`13_comparison`](steps/13_comparison/) | RRI calibration vs PARDIG calibration vs WRF-RRI Hydro vs round 5 (in operations) on 2017, 2002–2003, 2018–2024 and 2026 (**validation done; round 5 + v4cap best, 2026-12-04**) | ~1–2 h |
 
 **The Daule-Peripa release rule**
 
 | Step | Folder | What it produces | Time |
 |---|---|---|---|
-| 14 | [`14_dam_rule_refit`](steps/14_dam_rule_refit/) | flood_v4 refit of the release rule to CELEC 2013–2026, the rri4 build, coupled validation, and the capped, one-sided variant `v4cap` that passes the bar (**done; not in operations**) | ~1 h per coupled set |
+| 14 | [`14_dam_rule_refit`](steps/14_dam_rule_refit/) | flood_v4 refit of the release rule to CELEC 2013–2026, the rri4 build, coupled validation, and the capped, one-sided variant `v4cap` that passes the bar (**done; in operations with round 5 since 2026-12-04**) | ~1 h per coupled set |
+
+**The configuration in operations (round 5 + v4cap)**
+
+| Step | Folder | What it produces | Time |
+|---|---|---|---|
+| 15 | [`15_r5v4cap_runs`](steps/15_r5v4cap_runs/) | round 5 + v4cap analysis from 1 Oct 2026 (for the RRI coupling) and a continuous 2016 → now river reanalysis for percentiles and return levels (**analysis done; reanalysis set up, not started**) | ~1 h; reanalysis one job (≤ 4 h limit) per year segment |
 
 **From a clean machine:**
 1. Create the conda envs (`envs/`).

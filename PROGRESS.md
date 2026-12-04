@@ -2,6 +2,138 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
+## Current status (2026-12-04 13:00Z)
+
+**Operations run round 5 + `v4cap` since 4 Dec ~11:25Z** (`wrfhydro/ops`): round-5 parameters (domain
+`calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` and the `v4cap` Daule-Peripa rule. The first production
+cycle on `v4cap` was 06Z 4 Dec (`dam_rule` `v4cap` in `done.json`). The 00Z 4 Dec cycle still ran on flood_v3. RRI keeps
+flood_v3. WRF-Hydro now also runs at 06/18Z as an 11-member time-lagged ensemble; the first one was 06Z 4 Dec.
+
+**Candidate parameter set: round 5, not the PARDIG calibration's `it010_0`.** On the same 10-season bar, La Capilla
+Jan–May KGE (mean of all 10 seasons): **round 5 + v4cap 0.622**, round 5 + rule 0.558, it010_0 + v4cap 0.540, it010_0 +
+rule 0.472; WRF-RRI Hydro 0.469 on its 9 seasons. The PARDIG and RRI calibrations are complete and stay documented
+(steps 08–13); their parameters are not used.
+
+**Paused:** the calib5 + v4cap shadow chain and its hindcast (`wrfhydro/ops_shadow_c5v4`, STOP files). **Stopped:** the
+v4cap side-by-side trial (`wrfhydro/ops_trial_v4cap`, STOP 4 Dec 11:25Z).
+
+**Running / next (step 15):**
+- `wrfhydro/hindcast_r5v4cap/`: the round 5 + v4cap analysis from 1 Oct for Deffi's RRI coupling is done (job
+  1257528). Its sanity check has not been run yet. Member forecasts are not approved.
+- `wrfhydro/reanalysis_r5v4cap/`: the 2016–2026 river reanalysis. Its forcing is assembled; no segment has run yet.
+- A better reservoir release: the CELEC real-time feed, or a rule refit.
+
+## 2026-12-04 13:00Z: round 5 + v4cap wins the 10-season validation; operations switched to it; 06/18Z WRF-Hydro; river reanalysis set up
+
+- **What:** the update since 9fdec20 (3 Dec 19:33Z).
+  - **Decided by Steve:** run the operational round-5 parameters on the same 10-season bar ("yes"), then keep round 5
+    with v4cap, drop calib5 `it010_0`, rebuild Deffi's hindcast on round 5 + v4cap, and run a continuous river
+    reanalysis ("Just do the hindcast on rivers").
+  - **Calibration trees:** no new DDS work. `calib5/dds_log.csv` and `best_params.json` are unchanged since 30 Nov, and
+    there is no new `score.json` from a DDS. The `calib5/logs/season{2,4}-12561xx–12563xx.out` files of 4 Dec 02–03Z are
+    the 20 validation seasons below.
+- **Round 5 on the 10-season validation** (`calib5/validation_dds3/`, RESULTS.md "Update 2026-12-04").
+  - **Sets:** two new ones, both on the round-5 domain (`calib4/domains/full_pd_c4r5` = ops `common.DOMAIN`).
+    - `r5_rule`: build rri2 with the flood_v3 rule.
+    - `r5_v4cap`: build rri4 with `reservoir_rule_refit_cap.txt`.
+    - Same as the other sets: `make_run5.py` cold start, S0_clim reservoir, `pardigreg22` forcing.
+  - **Jobs:** 20 seasons, 1256193–1256323, submitted 02:11Z and 02:54Z 4 Dec.
+  - **Code:** `validate.py` and `analyze.py` gained the two sets (live backups `*.pre-r5-20261204`; synced).
+  - **Result:** La Capilla Jan–May KGE (`table_pivot.csv`):
+
+  | Season | Role | r5_v4cap | r5_rule | it010_0_v4cap | it010_0_rule | WRF-RRI Hydro |
+  |---|---|---|---|---|---|---|
+  | 2017 | valid | 0.752 | 0.660 | 0.698 | 0.637 | 0.648 |
+  | 2018 | valid | 0.400 | 0.400 | 0.215 | 0.205 | 0.253 |
+  | 2019 | calib | 0.589 | 0.581 | 0.604 | 0.547 | 0.628 |
+  | 2020 | valid | 0.649 | 0.577 | 0.404 | 0.387 | 0.499 |
+  | 2021 | calib | 0.666 | 0.631 | 0.488 | 0.462 | 0.580 |
+  | 2022 | valid | 0.548 | 0.523 | 0.557 | 0.542 | 0.447 |
+  | 2023 | calib | 0.667 | 0.595 | 0.748 | 0.650 | 0.395 |
+  | 2024 | valid | 0.755 | 0.498 | 0.534 | 0.222 | 0.414 |
+  | 2025 | calib | 0.556 | 0.479 | 0.597 | 0.520 | 0.361 |
+  | 2026 | test | 0.636 | 0.636 | 0.560 | 0.550 | – |
+  | **Mean, all 10** | | **0.622** | 0.558 | 0.540 | 0.472 | 0.469 (9 seasons) |
+
+  - **Means by role** (`summary_by_role.csv`, calibration / validation / test):
+
+    | Set | Calibration | Validation | Test |
+    |---|---|---|---|
+    | r5_v4cap | 0.619 | 0.621 | 0.636 |
+    | r5_rule | 0.572 | 0.532 | 0.636 |
+    | it010_0_v4cap | 0.610 | 0.482 | 0.560 |
+
+    - Round 5 scores as well out of sample as in the calibration seasons. Its parameters were not fit to these seasons.
+  - **WRF-RRI Hydro:** its hindcast now covers 2021 and 2022 as well, 9 seasons in all. Its mean is 0.469, against
+    r5_v4cap 0.620 on the same 9 seasons. On the earlier 7 (2017–20, 2023–25) it is 0.457 against 0.624.
+  - **Natural inflow KGE** (calibration / validation / test):
+    - round 5: 0.83 / 0.79 / 0.85;
+    - it010_0: 0.80 / 0.75 / 0.88.
+  - **Volume bias** (r5_v4cap): 1.09–1.23.
+  - **Reservoir level RMSE** (r5_v4cap, same order): 0.90 / 1.39 / 1.35 m. That is better than r5_rule (1.34 / 1.83 / 2.37 m).
+  - **Head to head:** r5_v4cap beats it010_0_v4cap in **6 of 10 seasons**; it loses 2019, 2022, 2023 and 2025.
+    - Against r5_rule it is higher in 8 seasons. 2018 and 2026 are ties at three decimals.
+    - *RESULTS.md says "wins 8 of 10 seasons vs it010_0_v4cap"; the table gives 6 of 10.*
+  - **Weakness: wet-year peaks.** The max-flow ratio (simulated/observed) of r5_v4cap is 2.46 in 2023 and 2.00 in
+    2025, against 1.80 and 1.52 for it010_0_v4cap.
+  - **Conclusion:** keep the round-5 parameters; calib5 `it010_0` is dropped as the candidate set. v4cap on round 5 is
+    the chosen configuration, and it is what operations already run (below).
+- **Operations switched to round 5 + v4cap** (`wrfhydro/ops`, ~11:25Z 4 Dec, `ops/switch_v4cap.sh`).
+  - `common.py` now has the round-5 `DOMAIN` (unchanged), `EXE` = build rri4, and `RULE` = `ops/rule/reservoir_rule_v4cap.txt`.
+    The rule file is byte-identical to `steps/14_dam_rule_refit/reservoir_rule_refit_cap.txt` (md5 a16bbddf…).
+  - **Why the 3 Dec switch did nothing:** `switch_v4cap.sh` used `#` as the sed delimiter. The replacement text holds
+    `#` comments, so the `EXE` and `RULE` lines were never rewritten. The delimiter is now `|` (backup
+    `switch_v4cap.sh.bak.20261204-sed`). Lesson: check `common.py` (or a member's `dam_rule`) after any scripted switch.
+  - The 00Z 4 Dec cycle (10/10 members by 11:01Z) still ran on flood_v3. The 06Z 4 Dec `gfs-arg` member is the first on
+    v4cap; its `done.json` has `dam_rule: v4cap`.
+- **The v4cap side-by-side trial is stopped** (`wrfhydro/ops_trial_v4cap/STOP`, 11:25Z).
+  - **Coverage:** `summary.csv` has 12 cycles. The 8 like-for-like ones run from 12Z 30 Nov to 00Z 4 Dec.
+  - **Over those 8** (trial − production, ensemble means over the forecast):
+    - La Capilla peak: −24.4 to +11.9 m³/s, always at the same lead time;
+    - mean dam release: −0.4 to +18.8 m³/s (+3 to +19 in every cycle except 12Z 1 Dec);
+    - end level: −0.010 to +0.004 m.
+  - Forcing matched in every cycle. No observed scoring (no CELEC days in the window).
+- **06Z and 18Z cycles** (Steve: "add wrf hydro to the 06 and 18z cycles"; `ops/README.md`, backups `*.bak.20261204-0618`).
+  - **What runs:** at 06/18Z WRF-Hydro runs the new `gfs-arg` member (pooled QM and raw). It is published with the 10
+    members of the previous 00/12Z cycle as an 11-member time-lagged ensemble, as the rest of the Ecuador products do.
+  - **Start state:** the same analysis restart and RRI reservoir state as the lagged members.
+  - **Where it shows:** /hidro/ only. It is not mirrored to the tablero, and RRI has no 06/18Z run.
+  - **Status:** live from 2026120406. That cycle finished at 12:43Z with 11 members (11 raw). The test run reproduced the
+    trial's 00Z `gfs-arg` exactly.
+  - *The agent doing this work may still be finishing documentation or checks.*
+- **The calib5 + v4cap shadow chain is paused** (`wrfhydro/ops_shadow_c5v4`, built 3–4 Dec, test pages only).
+  - **What it ran:** the calib5 `it010_0` domain with rri4 + v4cap on every production cycle. It had its own spin-up on `pardigreg22_2026`.
+  - **Peaks:** the first cycle, 12Z 3 Dec, put the La Capilla peak at 1,562 m³/s against production's 1,285
+    (`compare.csv`). 00Z 4 Dec (9 members): 1,384 against 1,164.
+  - **Its hindcast from 1 Oct** ran 12 members of 2026100100 before it was stopped. Over the 50 days that overlap the
+    production analysis (14 Oct – 2 Dec), its daily La Capilla flow averaged **1.37×** production's (r 0.67,
+    `hindcast/sanity_lacapilla.csv`).
+  - **Stopped:** `hindcast/STOP` at 03:34Z 4 Dec and `STOP` at 11:10Z 4 Dec. It is kept for comparison only.
+- **New runs on round 5 + v4cap (step 15, scripts now synced):**
+  - **`wrfhydro/hindcast_r5v4cap/`**, for Deffi's RRI coupling: the same configuration as production; rain is
+    `pardigreg22_2026` to 28 Nov, then the ops forcing.
+    - **Analysis:** job 1257528 COMPLETED (57 min). Seg 1, the 23 Nov 2025 seed to 1 Oct, took 2,706 s. Seg 2, 1 Oct to
+      4 Dec 00Z, took 693 s: 64 flow days and 66 restarts.
+    - **Not yet:** `hindcast.py sanity` has not been run (no `sanity_lacapilla.csv`). The 1,345 member forecasts are
+      not approved.
+  - **`wrfhydro/reanalysis_r5v4cap/`**, a continuous 2016 → now river reanalysis on regional gauge-scaled PARDIG.
+    - **Purpose:** model-native percentiles and 2/5/10-year return levels per reach (baseline 2017–2025, water years).
+    - **Status:** the forcing set was assembled at 11:32Z (`pardigreg22_1617` / `_1725` / `_2026`, then ops forcing).
+      **Not started:** no Slurm job, no segment done (`state/` empty).
+- **Runtime / resources:**
+  - validation: 20 season jobs, 1 node × 20 ranks each;
+  - hindcast analysis: 1 node, 57 min;
+  - 06Z production member: about 85 s per variant.
+- **Next:**
+  - start the reanalysis chain (Steve), then `clim.py` for the river climatology;
+  - run `hindcast.py sanity` and hand the 1 Oct record to Deffi;
+  - observed scoring of v4cap forecasts once CELEC data after early November arrive;
+  - a better reservoir release: the CELEC real-time feed, or a rule refit aimed at wet-year peaks.
+- **Files:**
+  - new `steps/15_r5v4cap_runs/` with the hindcast and reanalysis scripts (MAP lines added to `sync.sh`);
+  - `steps/13_comparison/validation_dds3/{validate,analyze}.py` and `kge_bars.png` re-synced.
+  - The shadow chain, the trial and the ops tree are not copied; their tables stay on keeling.
+
 ## 2026-12-03 (evening): dam rule switch to v4cap
 - Steve approved switching WRF-Hydro operations to the `v4cap` Daule-Peripa rule (rri4 build), citing a wet
   year. The switch is scheduled between the 12Z 3 Dec and 00Z 4 Dec cycles; rollback script kept. Write-up with the
@@ -9,37 +141,6 @@ Newest first. Times are UTC; keeling file times and Slurm print US Central, whic
 - The trial comparison now aligns members on common hours (the 12Z 1 Dec crash is fixed and that cycle is compared).
 - Trial cycles before 00Z 30 Nov were backfilled but are not like-for-like (production ran them on the pre-c4r5 domain
   and from restarts rebuilt on 29 Nov 21:09Z); they are excluded.
-
-## Current status (2026-12-03 12:50Z)
-
-**PARDIG calibration, stage 2 (lower Daule, La Capilla): COMPLETE (restart "dds3", 01:47Z).** Calibrated with the
-observed Daule-Peripa release. Objective 0.519 (iteration 0) → **0.449** (`it010_0`). The first stage-2 run, on the
-dam rule, was stopped at iteration 7 and archived (best 0.565).
-
-**Validation of the PARDIG calibration: DONE (~05Z).** La Capilla Jan–May KGE, validation seasons mean: **0.40 with the
-dam rule, 0.55 with the observed release**; 2026 test 0.55 / 0.87. With the rule, every calibration ties WRF-RRI Hydro
-(about 0.45 on the seasons both have). **The dam rule is the bottleneck**, not the watershed parameters.
-
-**RRI calibration (WRF-Hydro calibrated as Deffi's WRF-RRI Hydro was): COMPLETE (2026-11-30 12:52Z).** Objective
-0.938 → 0.695 (`it010_0`).
-
-**The Daule-Peripa release rule refit: TESTED IN WRF-HYDRO, a variant PASSES the promotion bar (1 Dec 19:20Z).** The k20 refit
-(flood_v4) raised La Capilla validation KGE from 0.399 to 0.446 but failed the bar on 2022. The capped, one-sided
-variant **`v4cap`** passes: validation mean **0.482**, 2018 0.215, 2022 0.557; on RRI's 7 seasons 0.543 against RRI 0.457.
-It costs reservoir realism (level RMSE 1.49 m, bias −0.72 m; spill onset late or absent).
-
-**Operations:** unchanged, round 5 (`wrfhydro/ops`); `v4cap` is not installed in production. The 12Z 2 Dec cycle
-finished 10/10 at 00:48Z 3 Dec, about 6.5 h late, because the controller `wrfh_ctl` sat in a Slurm hold. The 00Z 3 Dec
-cycle had 9/10 members by 10:47Z (`ifs-mpascp` still pending). The analysis advanced to 00Z 3 Dec at 07:38Z.
-
-**v4cap side-by-side ops trial: RUNNING since 2 Dec 15:56Z (Steve approved), unpublished** (`wrfhydro/ops_trial_v4cap/`).
-It has compared 4 cycles so far: 1 Dec 00Z, 2 Dec 00Z, 2 Dec 12Z and 3 Dec 00Z (9/10). The ensemble-mean La Capilla peak
-changed by −24 to +8 m³/s with the same lead time. Release was 5–11 m³/s higher, the end level within 0.01 m, and the
-reservoir stayed sane (83.98–84.19 m). All checks are clean: same forcing and no reach changes outside the dam reaches. The
-CELEC record ends 2026-11-04, so no forecast can be scored against observations yet.
-
-**Next:** keep the trial running to ≥ 8–10 cycles, then Steve decides on promotion (criteria in the trial README).
-`it010_0` remains the candidate parameter set; switching operations is Steve's decision.
 
 ## 2026-12-03 12:50Z: v4cap ops trial running (4 cycles compared); production caught up after a Slurm hold; coastline-channel test dropped
 
