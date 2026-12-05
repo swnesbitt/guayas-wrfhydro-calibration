@@ -2,26 +2,106 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-04 13:00Z)
+## Current status (2026-12-05 14:00Z)
 
 **Operations run round 5 + `v4cap` since 4 Dec ~11:25Z** (`wrfhydro/ops`): round-5 parameters (domain
-`calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` and the `v4cap` Daule-Peripa rule. The first production
-cycle on `v4cap` was 06Z 4 Dec (`dam_rule` `v4cap` in `done.json`). The 00Z 4 Dec cycle still ran on flood_v3. RRI keeps
-flood_v3. WRF-Hydro now also runs at 06/18Z as an 11-member time-lagged ensemble; the first one was 06Z 4 Dec.
+`calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` and the `v4cap` Daule-Peripa rule. Every member of the
+cycles 12Z 4 Dec through 06Z 5 Dec has `dam_rule: v4cap` in its `done.json` (all 20 member variants at 00/12Z, both at 06/18Z). RRI keeps
+flood_v3. WRF-Hydro also runs at 06/18Z as an 11-member time-lagged ensemble (from 2026120406).
 
-**Candidate parameter set: round 5, not the PARDIG calibration's `it010_0`.** On the same 10-season bar, La Capilla
-Jan–May KGE (mean of all 10 seasons): **round 5 + v4cap 0.622**, round 5 + rule 0.558, it010_0 + v4cap 0.540, it010_0 +
-rule 0.472; WRF-RRI Hydro 0.469 on its 9 seasons. The PARDIG and RRI calibrations are complete and stay documented
-(steps 08–13); their parameters are not used.
+**The production Tablero rivers are WRF-Hydro** since 5 Dec. "Estado del río" and the return period compare the day's
+peak with WRF-Hydro's own climatology from the river reanalysis (2017–2025), not with gauges.
 
-**Paused:** the calib5 + v4cap shadow chain and its hindcast (`wrfhydro/ops_shadow_c5v4`, STOP files). **Stopped:** the
-v4cap side-by-side trial (`wrfhydro/ops_trial_v4cap`, STOP 4 Dec 11:25Z).
+**Candidate parameter set: round 5 + v4cap** (10-season La Capilla Jan–May KGE 0.622; see 2026-12-04). The PARDIG and
+RRI calibrations are complete and stay documented (steps 08–13); their parameters are not used. No DDS is running.
 
-**Running / next (step 15):**
-- `wrfhydro/hindcast_r5v4cap/`: the round 5 + v4cap analysis from 1 Oct for Deffi's RRI coupling is done (job
-  1257528). Its sanity check has not been run yet. Member forecasts are not approved.
-- `wrfhydro/reanalysis_r5v4cap/`: the 2016–2026 river reanalysis. Its forcing is assembled; no segment has run yet.
-- A better reservoir release: the CELEC real-time feed, or a rule refit.
+**Done (step 15):**
+- `wrfhydro/reanalysis_r5v4cap/`: the 2016 → 3 Dec 2026 river reanalysis and its climatology (`clim/`).
+- `wrfhydro/reanalysis_r5v4cap_soil/`: the soil-moisture rerun of the same record and a 2017–2025 daily climatology.
+
+**Running / next:**
+- `wrfhydro/hindcast_r5v4cap/`: member forecasts from 1 Oct, 1,335 of 1,375 done, 30 failed (see below).
+- The ops soil patch (`ops_patch_soil.diff`, daily soil means per forecast member) is prepared and approved but **not
+  applied** as of 13:45Z 5 Dec.
+- A better reservoir release: the CELEC real-time feed, or a rule refit aimed at wet-year peaks.
+
+## 2026-12-05 14:00Z: river reanalysis and climatology done; Tablero rivers on WRF-Hydro; member hindcast nearly done; soil-moisture climatology built
+
+- **What:** the update since 918e56b (4 Dec 12:49Z).
+  - **Calibration trees:** no new DDS work. `calib5/dds_log.csv` (30 Nov 05:50 CST) and `best_params.json` are
+    unchanged, the newest `calib5/logs/*.out` are the 4 Dec validation seasons already reported, there is no new
+    `score.json` anywhere under `wrfhydro/`, and no `calib*/README.md` changed.
+  - **Production:** unchanged configuration (round 5 + rri4 + v4cap). The code in `ops/` did not change after the 4 Dec
+    06/18Z edits. Only `ops/publish.sh` changed (5 Dec ~04:24Z): it now also copies the WRF-Hydro product store to the
+    production Tablero (backup `publish.sh.pre-wrfh-promote-20261205`; Steve: "roll this over to operational").
+- **River reanalysis `reanalysis_r5v4cap` done** (12 chained jobs, 1257781 → 1258783, 12:50Z → 23:32Z 4 Dec).
+  - **Segments:** p0 (cold-start spin-up), p1 (2016 again), y2017 … y2025, y2026 to 4 Dec 00Z; about 2,900–3,300 s of
+    model time per year on 1 node × 20 ranks. Output: 3,989 flow days, 2 Jan 2016 – 3 Dec 2026, 3,128 reaches.
+  - **Climatology** (`clim/clim.py`, job 1259678, 23:34Z 4 Dec): per-reach percentiles and Gumbel 2/5/10-year levels,
+    baseline 2017–2025 (water years). `clim/clim_hourly.py` (5 Dec 13:37Z, job 1261895; Steve: compare the hourly forecast
+    peak with percentiles of hourly flow) adds hourly-flow percentiles per reach, overall and by month.
+  - **Against the La Capilla gauge** (CELEC read in place; aggregate scores only), daily means:
+
+    | Period | Days | Volume ratio (sim/obs) | r | KGE |
+    |---|---|---|---|---|
+    | All, 2016 – 3 Dec 2026 | 3,888 | 1.13 | 0.85 | 0.75 |
+    | Best year (2017) | 365 | 1.05 | 0.89 | 0.85 |
+    | Worst year (2025) | 365 | 1.31 | 0.95 | 0.38 |
+
+    Yearly KGE is 0.58–0.85 in 2017–2024 and 2026 (spin-up 2016: 0.46).
+  - **Return levels are high.** At La Capilla the reanalysis's 2/5/10-year Gumbel levels are **1.6–1.8×** the gauge's
+    (gauge Gumbel on daily annual maxima) on daily means, and **1.9–2.3×** on hourly peaks. This matches the known
+    wet-year peak weakness of round 5 + v4cap. Since the Tablero compares forecasts with the model's own climatology,
+    this bias largely cancels there; model flows should not be compared with gauge return periods.
+  - Flags in `clim/sanity.json`: 48 reaches dam-affected, 980 of 3,128 flagged unstable (the leave-one-out
+    Gumbel 10-year level moves by more than 25 %, or L2 ≤ 0); none has fewer than 8 annual maxima.
+- **Tablero:** the production Tablero now shows WRF-Hydro rivers (help text: experimental, run on each member's
+  corrected rain). "Estado del río" and the return period compare the most likely peak of the day (median across members
+  of the hourly peaks) with WRF-Hydro's climatology, with the 9-year caveat stated. Inundation stays WRF-RRI Hydro.
+- **Member-forecast hindcast `hindcast_r5v4cap`** (Deffi's RRI coupling): the member controller started at 23:20Z
+  4 Dec (workers 1258910 … 1261067, at most 4 at a time).
+  - **Plan:** 131 cycles, 1,375 members (00/12Z from 2026100100; the plan now runs to 2026120500).
+  - **Status at 13:45Z 5 Dec:** 1,335 members done, 30 failed, 10 (00Z 5 Dec) not yet run; the controller is waiting
+    on its next start time.
+  - **Failures:** 29 MPAS members from 20–26 Nov (`*-mpascp`, one `icon-mpasmr`) stop at forcing with `GLW` or `SWDOWN`
+    not found: their converted MPAS output lacks the radiation fields. One, 15 Nov 12Z `gfs-hernmynn`, failed at MPI
+    start-up (`rc 255`, Slurm bootstrap could not launch on a remote host); it is a retry candidate.
+  - **Analysis sanity** (`sanity_lacapilla.csv`, 4 Dec 12:50Z): over the 51 days 14 Oct – 3 Dec that overlap the
+    production analysis, the r5v4cap analysis's La Capilla daily flow averages **1.32×** production's (r 0.90). The two
+    differ in rain until 28 Nov (regional PARDIG here, ops PARDIG there) and in the dam rule until 4 Dec.
+- **Soil-moisture rerun `reanalysis_r5v4cap_soil`** (Steve: "rerun the climatology for soil moisture, to permit
+  computing the anomaly from the daily mean").
+  - **Design:** the same segments from the same restarts, with LDASOUT every 3 h and CHRTOUT off; SOIL_M is reduced to
+    daily means (03Z – 24Z, 8 instants) while the model runs. 3-hourly vs hourly changes daily means by 0.0003 m³/m³ on
+    average.
+  - **Reproduction:** every segment checks the gauge-point output against the river reanalysis: bit-identical at all 7
+    gauges, every hour (61,320 points a year, 0 error beyond print rounding, La Capilla included).
+  - **Runs:** test job 1260692 (04:45Z 5 Dec), then s2016 and y2017 … y2026 (jobs 1260739 … 1261211, about 3,900–4,300 s
+    each, 04:54Z → 08:42Z). `daily/<year>.npz` about 48 MB a year.
+  - **Climatology** (`clim/soil_clim.py`, job 1261421, 09:15Z): day-of-year mean (±15-day window) and standard deviation,
+    and monthly P10/P50/P90 for top 10 cm, root zone (0–100 cm) and their saturation, on the 1 km grid, 2017–2025.
+    Domain-mean top-10 cm runs from 0.20 m³/m³ (September) to 0.32 (March); root-zone saturation 0.68–0.86.
+  - **Finding: a mid-year restart is not exact below Daule-Peripa.** A 3-day test started from the 5 Oct 2026 daily
+    restart matched the river run at gauges not downstream of the dam, but La Capilla and the other downstream gauges
+    differed by up to 40 m³/s from the first hour. The dam rule's 7-day inflow window is not stored in the restart, so
+    the rule restarts with an empty window. All segments therefore start at the original 1 Jan starts.
+  - **Porosity:** Noah-MP forces SMCMAX = 0.45 at urban cells (IMPERV_OPTION = 9); using that effective porosity keeps
+    saturation ≤ 1.0 (it reached 1.17 at 62 urban cells otherwise).
+  - **Ops patch: prepared, not applied.** `ops_patch_soil.diff` makes each forecast member write `soil_daily.npz` with
+    the same daily means (3-hourly output, about 1 s of model time). Steve approved it ~13:35Z 5 Dec, but the edit to
+    `ops/` was refused by a permission check. At 13:45Z `ops/member.py` was unchanged since 4 Dec and there was no
+    `member.py.bak.20261205-soil`.
+- **Runtime / resources:** reanalysis 12 jobs × ~50–55 min; soil rerun 12 jobs × ~65–72 min (up to 4 at a time); member
+  hindcast up to 4 workers × 1 node × 20 ranks, about 40 s of model time per member; all on `node`.
+- **Next:**
+  - apply the ops soil patch between WRF-Hydro runs, then check `soil_daily.npz` and `soil_days` on the next cycle;
+  - finish the member hindcast (00Z 5 Dec), retry the `gfs-hernmynn` member, and decide what to do with the MPAS
+    members that lack radiation; hand the record to Deffi;
+  - `reanalysis.py extend` to keep the river record current;
+  - a better reservoir release (CELEC real-time feed or a refit aimed at wet-year peaks).
+- **Files:** new `steps/15_r5v4cap_runs/reanalysis/clim_hourly.py` and `steps/15_r5v4cap_runs/soil/` (`soil.py`,
+  `job.sh`, `test.sh`, `soil_clim.py`, `ops_patch_soil.diff`); MAP lines added to `sync.sh`. The outputs (`flow/`,
+  `clim/*.npz`, `sanity.json`, `lacapilla.csv`, `daily/*.npz`, `soil_clim.npz`, `sanity_lacapilla.csv`) stay on keeling.
 
 ## 2026-12-04 13:00Z: round 5 + v4cap wins the 10-season validation; operations switched to it; 06/18Z WRF-Hydro; river reanalysis set up
 

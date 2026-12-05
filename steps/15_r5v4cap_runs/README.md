@@ -5,7 +5,7 @@ round-5 parameters (`calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` 
 (`steps/14_dam_rule_refit/reservoir_rule_refit_cap.txt`, the same file as `ops/rule/reservoir_rule_v4cap.txt`).
 Why round 5 and not the PARDIG calibration's `it010_0`: see PROGRESS.md, 2026-12-04 (10-season validation).
 
-Both runs are research only; nothing is published. Both run on the `node` partition, 1 node × 20 ranks, and never write
+The runs are research only (the Tablero reads the river climatology). They run on the `node` partition, 1 node × 20 ranks, and never write
 into the production tree (`wrfhydro/ops`). They import the production code (`ops/rundir.py` and friends) to build run
 directories, so they need the ops tree next to them (see [paths.md](../../paths.md)).
 
@@ -21,7 +21,7 @@ to RRI.
 - **`sanity`**: compares La Capilla with the production analysis (and CELEC, read in place) and writes `sanity_lacapilla.csv`, which stays on keeling.
 - **`plan` / `scan` / `gate` / `work`**: member forecasts for every 00/12Z cycle since 1 Oct (128 cycles, 1,345 members).
   `ctl.sh` is a 15-minute controller and `job.sh` is the worker.
-  - **Not approved.** Do not start the members without the PI's go-ahead.
+  - Started 2026-12-04 23:20Z; status in PROGRESS.md. MPAS members of 20–26 Nov fail at forcing (no `GLW`/`SWDOWN`).
 
 ```bash
 cd /data/elnino-ec/a/snesbitt/wrfhydro
@@ -48,6 +48,24 @@ and 2/5/10-year return levels per reach (for the Tablero), with the same configu
 ```bash
 sbatch --export=NONE /data/elnino-ec/a/snesbitt/wrfhydro/reanalysis_r5v4cap/job.sh   # start or resume
 touch /data/elnino-ec/a/snesbitt/wrfhydro/reanalysis_r5v4cap/STOP                    # stop after the running segment
+```
+
+- `clim_hourly.py` (2026-12-05) adds percentiles of hourly flow per reach, overall and by month (`reach_clim_hourly.npz`).
+
+## `soil/`: soil-moisture rerun and daily climatology (2026-12-05)
+
+`soil.py` (live `wrfhydro/reanalysis_r5v4cap_soil/`) reruns the reanalysis segments (s2016, y2017 … y2026) from the
+same restarts with LDASOUT every 3 h and CHRTOUT off, reduces SOIL_M to daily means (03Z–24Z) while the model runs, and
+checks the gauge-point output against `reanalysis/` every hour (it must be identical). `soil_clim.py` builds a day-of-year
+mean/standard deviation and monthly P10/P50/P90 (2017–2025) for top 10 cm, root zone and their saturation.
+- Segments must start at the original 1 Jan restarts: the dam rule's inflow window is not in the restart, so a
+  mid-year restart differs below Daule-Peripa.
+- `ops_patch_soil.diff` is the forecast-side patch for `ops/member.py` (daily means per member, same keys).
+
+```bash
+cd /data/elnino-ec/a/snesbitt/wrfhydro/reanalysis_r5v4cap_soil
+PYTHONNOUSERSITE=1 /data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I soil.py launch   # or: status; touch STOP to stop
+PYTHONNOUSERSITE=1 /data/NASA/a/snesbitt/mambaforge/envs/py3/bin/python -I clim/soil_clim.py
 ```
 
 ## Checks

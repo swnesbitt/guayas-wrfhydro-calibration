@@ -158,6 +158,13 @@ MAP=(
   "steps/15_r5v4cap_runs/reanalysis/reanalysis.py    $W/reanalysis_r5v4cap/reanalysis.py"
   "steps/15_r5v4cap_runs/reanalysis/job.sh           $W/reanalysis_r5v4cap/job.sh"
   "steps/15_r5v4cap_runs/reanalysis/clim.py          $W/reanalysis_r5v4cap/clim/clim.py"
+  "steps/15_r5v4cap_runs/reanalysis/clim_hourly.py   $W/reanalysis_r5v4cap/clim/clim_hourly.py"
+  # step 15 soil-moisture rerun of the reanalysis + daily climatology, 2026-12-05 (scripts and the prepared ops patch only)
+  "steps/15_r5v4cap_runs/soil/soil.py                $W/reanalysis_r5v4cap_soil/soil.py"
+  "steps/15_r5v4cap_runs/soil/job.sh                 $W/reanalysis_r5v4cap_soil/job.sh"
+  "steps/15_r5v4cap_runs/soil/test.sh                $W/reanalysis_r5v4cap_soil/test.sh"
+  "steps/15_r5v4cap_runs/soil/soil_clim.py           $W/reanalysis_r5v4cap_soil/clim/soil_clim.py"
+  "steps/15_r5v4cap_runs/soil/ops_patch_soil.diff    $W/reanalysis_r5v4cap_soil/ops_patch_soil.diff"
 )
 # New calib5 scripts that appear later are NOT picked up automatically: add a MAP line on purpose.
 # Not copied on purpose: sensitivity/results.csv, validation_dds3/table_lacapilla.csv and summary_by_role.csv
@@ -165,7 +172,7 @@ MAP=(
 # Also not copied: dam_refit/*.csv, *.json fits, eval_series.pkl, RESULTS.md / VALIDATION.md / SCREEN.md (CELEC series,
 # observed monthly means), fortran_check/ (CELEC forcing files); the scores are quoted in PROGRESS.md.
 # Step 15 copies scripts only: the hindcast/reanalysis outputs (flow/, lake/, restarts/, sanity_lacapilla.csv,
-# clim/lacapilla.csv, clim/sanity.json) stay on keeling. ops_shadow_c5v4/ (calib5 + v4cap shadow chain, dropped and
+# clim/lacapilla.csv, clim/sanity.json) stay on keeling, as do the soil rerun's daily/*.npz and clim/soil_clim.npz. ops_shadow_c5v4/ (calib5 + v4cap shadow chain, dropped and
 # paused 2026-12-04) and the production ops tree (wrfhydro/ops) are not copied; the v4cap rule file is
 # steps/14_dam_rule_refit/reservoir_rule_refit_cap.txt (same md5 as ops/rule/reservoir_rule_v4cap.txt).
 

@@ -116,14 +116,18 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
     - Round 5 + v4cap is the chosen configuration; `it010_0` is no longer the candidate.
     - The PARDIG and RRI calibrations stay documented as a method, and as the comparison.
     - Known weakness: wet-year peaks (max-flow ratio 2.0–2.5 in 2023 and 2025).
-14. **Next (step 15):**
-    - **River climatology.** A continuous 2016 → now round 5 + v4cap reanalysis on regional gauge-scaled PARDIG
-      (`wrfhydro/reanalysis_r5v4cap/`). It gives model-native percentiles and 2/5/10-year return levels per reach
-      (baseline 2017–2025) for the Tablero.
-    - **Analysis record for the RRI coupling.** A round 5 + v4cap analysis from 1 Oct 2026 for Deffi's coupling
-      (`wrfhydro/hindcast_r5v4cap/`). The analysis is done; member forecasts await approval.
-    - **A better reservoir release.** Either the CELEC real-time release feed in operations, or a further rule refit
-      aimed at wet-year peaks.
+14. **Step 15 (round 5 + v4cap long runs):**
+    - *Done 2026-12-04/05:* **river climatology.** The continuous 2016 → 3 Dec 2026 reanalysis
+      (`wrfhydro/reanalysis_r5v4cap/`) gives model-native percentiles (daily and hourly) and 2/5/10-year return levels
+      per reach, baseline 2017–2025. The production Tablero uses it for "Estado del río" and the return period. Its
+      return levels are 1.6–2.3× the gauge's at La Capilla, so they are used only against the model's own forecasts.
+    - *Done 2026-12-05:* **soil-moisture climatology.** A soil rerun of the same record
+      (`wrfhydro/reanalysis_r5v4cap_soil/`) gives a 2017–2025 daily climatology for soil-moisture anomalies. The matching
+      forecast-side patch (`ops_patch_soil.diff`) is approved and waits to be applied.
+    - **Record for the RRI coupling.** The analysis from 1 Oct 2026 is done; the member forecasts
+      (`wrfhydro/hindcast_r5v4cap/`) are running. MPAS members of 20–26 Nov lack radiation fields and cannot run.
+    - **Next:** keep the reanalysis current (`reanalysis.py extend`); a better reservoir release, either the CELEC
+      real-time release feed in operations or a further rule refit aimed at wet-year peaks.
 
 ## WRF-RRI Hydro reference setup (what "match Deffi's" means)
 

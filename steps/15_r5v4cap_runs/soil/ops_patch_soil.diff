@@ -1,0 +1,79 @@
+--- a/ops/member.py
++++ b/ops/member.py
+@@ -15,7 +15,8 @@
+   restart's own reservoir level; no RRI analysis state -> own level.
+ Rain: pooled-ensemble QM (ops/qm/qm_pooled_current.npz) unless --raw.
+ Output: cycles/<CYCLE>/<MEMBER>[_raw]/flow.npz (hourly streamflow of every reach, start+1 .. cycle+82 h, float32),
+-  lake.npz (Daule-Peripa inflow/outflow/level), done.json; FAILED marker with the error otherwise.  The run dir's bulky
++  lake.npz (Daule-Peripa inflow/outflow/level), soil.npz (end-of-forecast SOIL_M), soil_daily.npz (daily-mean
++  SOIL_M / top10 / rootzone / saturation, 3-hourly LDASOUT; see reanalysis_r5v4cap_soil/README.md), done.json; FAILED marker with the error otherwise.  The run dir's bulky
+   outputs are deleted after post-processing.
+ """
+ import argparse, datetime as dt, glob, json, os, shutil, sys, time, traceback
+@@ -24,10 +25,48 @@
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ from common import CYC, QMD, log, locked, have_rst, rst_paths, mpirun, clean_run_outputs, atomic_write, member_dir, LEAD_H
++from common import DOMAIN, setv
+ import rundir, forcing, rain as RN
+ from analysis import restarts
+ 
+ 
++SOIL_OUT_S = 10800
++SOIL_RZ_W = np.array([0.10, 0.30, 0.60, 0.0])       # 0-100 cm = layers 1-3 of soil_thick_input 0.1/0.3/0.6/1.0 m
++
++
++def soil_daily(files, out):
++    """Daily means of SOIL_M over the 3-hourly instants whose hour-ending day is D (D 03Z .. D+1 00Z), exactly as
++    reanalysis_r5v4cap_soil/soil.py reduce_day, for comparison with clim/soil_clim.npz.  Days with fewer than 8
++    instants are kept with their count in n (use only n == 8 against the climatology).  int16 * 1e-4, -32768 missing."""
++    with nc.Dataset(DOMAIN / "soil_properties.nc") as d:
++        smcmax = np.asarray(d["smcmax"][0], np.float64)
++    with nc.Dataset(DOMAIN / "wrfinput.nc") as d:            # Noah-MP hardcodes SMCMAX 0.45 at urban cells (IMPERV_OPTION 9,
++        smcmax[:, np.asarray(d["IVGTYP"][0]).astype(int) == 13] = 0.45   # ISURBAN 13), as the soil climatology
++    rzmax = np.tensordot(SOIL_RZ_W, smcmax, 1) / SOIL_RZ_W.sum()
++    days = {}
++    for f in files:
++        t = dt.datetime.strptime(f.name[:12], "%Y%m%d%H%M")
++        days.setdefault((t - dt.timedelta(hours=1)).date(), []).append(f)
++    def q16(a):
++        o = np.round(np.asarray(a, np.float64) / 1e-4)
++        return np.where(np.isfinite(o), np.clip(o, -32767, 32767), -32768).astype(np.int16)
++    rec = {k: [] for k in ("soil_m", "top10", "rootzone", "sat_top10", "sat_rootzone")}; dates, n = [], []
++    for day, fs in sorted(days.items()):
++        arr = []
++        for f in fs:
++            with nc.Dataset(f) as d:
++                v = d["SOIL_M"]; v.set_auto_mask(False); a = np.asarray(v[0], np.float64)
++            arr.append(np.transpose(np.where((a < -1) | (a > 1.5), np.nan, a), (1, 0, 2)))
++        m = np.mean(arr, 0); rz = np.tensordot(SOIL_RZ_W, m, 1) / SOIL_RZ_W.sum()
++        for k, v in (("soil_m", m), ("top10", m[0]), ("rootzone", rz), ("sat_top10", m[0] / smcmax[0]), ("sat_rootzone", rz / rzmax)):
++            rec[k].append(q16(v))
++        dates.append(str(day)); n.append(len(fs))
++    np.savez_compressed(str(out) + ".tmp.npz", dates=np.array(dates, "datetime64[D]"), n=np.array(n, np.int16),
++                        scale=np.float32(1e-4), **{k: np.stack(v) for k, v in rec.items()})
++    os.chmod(str(out) + ".tmp.npz", 0o644); os.replace(str(out) + ".tmp.npz", out)
++    return int(sum(x == 24 * 3600 // SOIL_OUT_S for x in n))
++
++
+ def run_member(cycle, member, raw=False, force=False):
+     FC = dt.datetime.strptime(cycle, "%Y%m%d%H")
+     md = CYC / cycle / (member + ("_raw" if raw else ""))
+@@ -65,6 +104,9 @@
+         if rd.exists(): shutil.rmtree(rd)
+         end = FC + dt.timedelta(hours=LEAD_H)
+         rundir.build(rd, tr, end, fd, tr, int((end - tr).total_seconds() // 3600), chrtout=True, reservoir=res)
++        # soil daily means (reanalysis_r5v4cap_soil): LDASOUT every 3 h instead of once at the end (output only; the
++        # start is 00 UTC, so instants fall at 03..24Z like the soil climatology's).
++        nl = rd / "namelist.hrldas"; nl.write_text(setv(nl.read_text(), "OUTPUT_TIMESTEP", SOIL_OUT_S))
+         rc, wall = mpirun(rd)
+         info["model_s"] = wall
+         if rc:
+@@ -99,6 +141,7 @@
+                     if "SOIL_M" in d.variables:
+                         np.savez_compressed(md / "soil.tmp.npz", SOIL_M=np.asarray(d["SOIL_M"][0], np.float32), time=lf[-1].name[:10])
+                         os.chmod(md / "soil.tmp.npz", 0o644); os.replace(md / "soil.tmp.npz", md / "soil.npz")
++                info["soil_days"] = soil_daily(lf, md / "soil_daily.npz")
+         except Exception as e:
+             log(f"member {cycle} {member}: soil.npz skipped {e!r}"[:300])
+         for pat in ("*.CHRTOUT_DOMAIN1", "*.LAKEOUT_DOMAIN1", "*.CHANOBS_DOMAIN1", "*.LDASOUT_DOMAIN2", "RESTART.*", "HYDRO_RST.*"):
