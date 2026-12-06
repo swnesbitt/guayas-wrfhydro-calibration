@@ -2,12 +2,13 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-05 14:00Z)
+## Current status (2026-12-06 12:50Z)
 
 **Operations run round 5 + `v4cap` since 4 Dec ~11:25Z** (`wrfhydro/ops`): round-5 parameters (domain
 `calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` and the `v4cap` Daule-Peripa rule. Every member of the
-cycles 12Z 4 Dec through 06Z 5 Dec has `dam_rule: v4cap` in its `done.json` (all 20 member variants at 00/12Z, both at 06/18Z). RRI keeps
-flood_v3. WRF-Hydro also runs at 06/18Z as an 11-member time-lagged ensemble (from 2026120406).
+cycles 12Z 4 Dec through 06Z 6 Dec has `dam_rule: v4cap` in its `done.json` (all 20 member variants at 00/12Z, both at 06/18Z). RRI keeps
+flood_v3. WRF-Hydro also runs at 06/18Z as an 11-member time-lagged ensemble (from 2026120406). The member rain
+correction uses the pooled QM table retrained on 5 Dec (`pooled-20261205`) from the 12Z 5 Dec cycle on.
 
 **The production Tablero rivers are WRF-Hydro** since 5 Dec. "Estado del río" and the return period compare the day's
 peak with WRF-Hydro's own climatology from the river reanalysis (2017–2025), not with gauges.
@@ -20,10 +21,62 @@ RRI calibrations are complete and stay documented (steps 08–13); their paramet
 - `wrfhydro/reanalysis_r5v4cap_soil/`: the soil-moisture rerun of the same record and a 2017–2025 daily climatology.
 
 **Running / next:**
-- `wrfhydro/hindcast_r5v4cap/`: member forecasts from 1 Oct, 1,335 of 1,375 done, 30 failed (see below).
-- The ops soil patch (`ops_patch_soil.diff`, daily soil means per forecast member) is prepared and approved but **not
-  applied** as of 13:45Z 5 Dec.
+- `wrfhydro/hindcast_r5v4cap/`: member forecasts from 1 Oct, 1,335 of 1,395 planned members done (no new member since
+  06:27Z 5 Dec); 30 not yet run (00Z 5 Dec, 12Z 5 Dec, 00Z 6 Dec) and the 30 earlier failures still have no output.
+- The ops soil patch (`ops_patch_soil.diff`, daily soil means per forecast member) is prepared but **not applied** as
+  of 12:50Z 6 Dec; approval status to be confirmed by Steve.
 - A better reservoir release: the CELEC real-time feed, or a rule refit aimed at wet-year peaks.
+
+## 2026-12-06 12:50Z: no calibration runs; weekly rain-correction (QM) table retrained; soil patch still not applied
+
+- **What:** the update since 9f48bf5 (5 Dec, entry time 14:00Z). `sync.sh` found nothing to copy: no mapped script,
+  patch or result changed upstream.
+  - **Calibration and testing: nothing ran in the last 24 h.** `calib5/dds_log.csv` (30 Nov 11:50Z) and
+    `best_params.json` (1 Dec 01:47Z) are unchanged, the newest `calib5/logs/*.out` are still the 4 Dec 03:3xZ
+    validation seasons, there is no new `score.json` under `calib5/` or `calib6/`, and no `calib*/README.md` or
+    `calib5/DESIGN.md` changed. No DDS is running. The candidate set stays round 5 + v4cap (10-season KGE 0.622).
+  - **Production code:** no file in `wrfhydro/ops/` changed (`member.py`, `common.py`, `products.py`, `rundir.py`,
+    `wrfh_ops.py` and `README.md` are from 4 Dec 12:36Z, `publish.sh` from 5 Dec 04:24Z). The only change is the QM
+    table below, which the ops controller retrains by itself once the current table is more than 7 days old.
+- **QM table retrained** (`ops/qm_pooled.py`, job 1262371, submitted 16:57Z, trained 16:58Z 5 Dec, 1.9 min).
+  - **Training set:** 131 cycles, 2026100100 – 2026120500, **1,375 runs**, 675 cells, lead bands 1–24, 25–48 and
+    49–84 h; truth is the gauge-scaled PARDIG. The previous table (28 Nov) had 117 cycles and 1,195 runs.
+  - **Choice:** `pooled` again (one table per lead band for all members), version `pooled-20261205`.
+  - **In use from the 12Z 5 Dec cycle:** the QM members of 12Z and 18Z 5 Dec and 00Z and 06Z 6 Dec carry
+    `pooled-20261205` in `done.json`; 00Z and 06Z 5 Dec still used `pooled-20261128`.
+- **Result** (leave-blocks-out validation in `ops/qm/validation_20261205.json`; aggregate scores only):
+
+  | Rain | Volume ratio 1–24 h | 25–48 h | 49–84 h | Frequency bias ≥ 10 mm/h, 1–24 h | Mean cell Brier |
+  |---|---|---|---|---|---|
+  | Raw members | 1.44 | 1.51 | 1.37 | 2.35 | 0.1348 |
+  | Pooled QM (used) | 1.00 | 1.00 | 1.00 | 1.00 | 0.1227 |
+  | Per-driver QM | 1.00 | 1.03 | 0.99 | 1.00 | 0.1225 |
+
+  Brier skill score of the pooled-QM day-1 probabilities against climatology: 0.120 (≥ 10 mm/day), 0.057 (≥ 25 mm/day),
+  −0.123 (≥ 50 mm/day); raw: 0.105, −0.052, −0.528. The raw members' volume excess is a little smaller than in the 28 Nov
+  training (1.51 / 1.60 / 1.47), and the heaviest daily threshold still has no skill after correction.
+- **Operations, 12Z 5 Dec – 06Z 6 Dec:** all four cycles finished with `dam_rule: v4cap` on every member (20 member
+  variants at 00/12Z, 2 at 06/18Z). The analysis is current to 6 Dec 00Z (`analysis/status.json` ok, 07:44Z 6 Dec).
+- **Ops soil patch: still not applied; approval status to be confirmed by Steve.** `ops/member.py` is unchanged since
+  4 Dec, a reverse dry run of `ops_patch_soil.diff` does not match it, there is no `member.py.bak.20261205-soil`, and
+  no `done.json` has `soil_days`. The live soil README (13:36Z 5 Dec) records an approval relayed through the
+  coordinating agent and says that the edit to `ops/` was refused by a permission check. The 5 Dec entry below and
+  `PLAN.md` call the patch "approved"; treat that as unconfirmed until Steve confirms it directly.
+- **Member-forecast hindcast `hindcast_r5v4cap`: no progress.** The last member finished at 06:27Z 5 Dec. The plan
+  (regenerated 12:07Z 6 Dec) now has 133 cycles and 1,395 members, to 2026120600: 1,335 done, 30 not yet run (the ten
+  members each of 00Z 5 Dec, 12Z 5 Dec and 00Z 6 Dec), and the same 30 failures as yesterday (29 MPAS members of
+  20–26 Nov without radiation fields, and 15 Nov 12Z `gfs-hernmynn`). The controller is alive (heartbeat 12:37Z 6 Dec,
+  next job pending); why it has not started the new cycles was not determined.
+- **Runtime / resources:** QM retrain 1 job × 1.9 min. No calibration jobs.
+- **Next:**
+  - Steve to confirm the soil patch; if confirmed, apply it between WRF-Hydro runs and check `soil_daily.npz` and
+    `soil_days` on the next cycle;
+  - find out why the member hindcast is idle, run the 30 new members, retry `gfs-hernmynn`, and decide what to do with
+    the MPAS members that lack radiation; hand the record to Deffi;
+  - `reanalysis.py extend` to keep the river record current;
+  - a better reservoir release (CELEC real-time feed or a refit aimed at wet-year peaks).
+- **Files:** nothing new in the repository; `sync.sh` unchanged. `ops/qm/` (tables and validation JSON) and the rest of
+  the ops tree stay on keeling.
 
 ## 2026-12-05 14:00Z: river reanalysis and climatology done; Tablero rivers on WRF-Hydro; member hindcast nearly done; soil-moisture climatology built
 
