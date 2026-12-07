@@ -275,6 +275,25 @@ def mstate(c, m):
     return "todo"
 
 
+def _read_radfill(rd, cyc, m, T, FC, src):
+    """MPAS members converted before 2026-11-26 12Z carry no GLW (20 Nov: no SWDOWN either). Take the missing radiation
+    field(s) for that hour from the same driver's WRF control (<drv>-arg): the forecast cycle's own file when it has
+    the hour, else the ops chain choice. Everything else (rain, T2, Q2, PSFC, wind) stays the member's own.
+    Counted in forcing_sources under 'radfill:<FIELDS>:<member>@<cycle>'."""
+    a1, _ = rd.read(forcing.wpath(cyc, m, T))
+    ctl = m.split("-")[0] + "-arg"
+    ch = (FC, ctl) if (T > FC and forcing.has(FC, ctl, T)) else forcing.chain_choice(ctl, T)
+    with nc.Dataset(forcing.wpath(cyc, m, T)) as d:
+        miss = [v for v in forcing.MAP.values() if v not in d.variables]
+        if not set(miss) <= {"SWDOWN", "GLW"}: raise RuntimeError(f"{m} {cyc:%Y%m%d%H}: fields missing {miss}")
+        if ch is None: raise RuntimeError(f"{m} {cyc:%Y%m%d%H}: no {ctl} file to fill {miss} at {T}")
+        with nc.Dataset(forcing.wpath(ch[0], ch[1], T)) as b:
+            met = {k: np.asarray((b if v in miss else d)[v][0, forcing.R, forcing.C], np.float32)
+                   for k, v in forcing.MAP.items()}
+    k = f"radfill:{'+'.join(miss)}:{ch[1]}@{ch[0]:%Y%m%d%H}"; src[k] = src.get(k, 0) + 1
+    return a1, met
+
+
 def member_forcing(cycle, member, ts, out, qm, hmax):
     """ops forcing.member_forcing with the horizon cut at the member's own wrfout (October members ran 72 h)."""
     FC = pd.Timestamp(dt.datetime.strptime(cycle, "%Y%m%d%H")); ts = pd.Timestamp(ts)
@@ -285,7 +304,10 @@ def member_forcing(cycle, member, ts, out, qm, hmax):
             raise RuntimeError(f"{member} {cycle}: no wrfout/chain file for {T}")
         cyc, m = ch
         a0, _ = rd.read(forcing.wpath(cyc, m, T - pd.Timedelta(hours=1)))
-        a1, met = rd.read(forcing.wpath(cyc, m, T), met=True)
+        try:
+            a1, met = rd.read(forcing.wpath(cyc, m, T), met=True)
+        except IndexError:
+            a1, met = _read_radfill(rd, cyc, m, T, FC, src)
         hr = np.maximum(a1 - a0, 0.0); lead = int((T - cyc).total_seconds() // 3600)
         if qm is not None: hr = qm(hr, lead)[forcing.R, forcing.C]
         forcing.write_ldasin(out, T, met, hr, f"{m} {cyc:%Y%m%d%H} lead {lead}" + (f" QM {qm.version}" if qm else " raw"))
@@ -312,6 +334,8 @@ def run_member(cycle, member, qm):
         fd = md / "FORCING"; shutil.rmtree(fd, ignore_errors=True)
         t1 = time.time(); info["forcing_sources"] = member_forcing(cycle, member, tr, fd, qm, hmax)
         info["forcing_s"] = round(time.time() - t1, 1)
+        nf = sum(v for k, v in info["forcing_sources"].items() if k.startswith("radfill:"))
+        if nf: info["flags"].append(f"radiation missing in {nf} h of the member's files: filled from the driver's WRF control")
         rd = md / "run"; shutil.rmtree(rd, ignore_errors=True)
         end = FC + dt.timedelta(hours=hmax)
         rundir.build(rd, tr, end, fd, tr, int((end - tr).total_seconds() // 3600), chrtout=True, reservoir=res)

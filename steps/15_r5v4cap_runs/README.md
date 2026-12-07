@@ -19,9 +19,13 @@ to RRI.
     gauge-scaled PARDIG (`ops/analysis/forcing`).
   - Output: `analysis/flow/<day>.npz` (`q` [24, 3128] float32 + `hours_ending`, the ops format), `analysis/lake/`, `analysis/restarts/`.
 - **`sanity`**: compares La Capilla with the production analysis (and CELEC, read in place) and writes `sanity_lacapilla.csv`, which stays on keeling.
-- **`plan` / `scan` / `gate` / `work`**: member forecasts for every 00/12Z cycle since 1 Oct (128 cycles, 1,345 members).
-  `ctl.sh` is a 15-minute controller and `job.sh` is the worker.
-  - Started 2026-12-04 23:20Z; status in PROGRESS.md. MPAS members of 20–26 Nov fail at forcing (no `GLW`/`SWDOWN`).
+- **`plan` / `scan` / `gate` / `work`**: member forecasts for every 00/12Z cycle since 1 Oct (the plan grows with each
+  new cycle; 1,345 members at the start). `ctl.sh` is a 15-minute controller and `job.sh` is the worker.
+  - Started 2026-12-04 23:20Z; status in PROGRESS.md.
+  - **Radiation fill (`_read_radfill`, since 2026-12-06, approved by Steve):** MPAS members converted before 26 Nov 12Z
+    have no `GLW` (20 Nov: no `SWDOWN` either). Only the missing field(s) for that hour come from the same driver's WRF
+    control (`<driver>-arg`): the forecast cycle's own file if it has the hour, else the ops chain choice. Rain and all
+    other fields stay the member's own. The member's `done.json` gets a flag and `radfill:*` keys in `forcing_sources`.
 
 ```bash
 cd /data/elnino-ec/a/snesbitt/wrfhydro
