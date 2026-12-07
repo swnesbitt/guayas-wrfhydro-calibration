@@ -125,7 +125,9 @@ Items 1–5 are shared by both calibrations; items 6–9 are the PARDIG calibrat
       (`wrfhydro/reanalysis_r5v4cap_soil/`) gives a 2017–2025 daily climatology for soil-moisture anomalies. The matching
       forecast-side patch (`ops_patch_soil.diff`) is approved and waits to be applied.
     - **Record for the RRI coupling.** The analysis from 1 Oct 2026 is done; the member forecasts
-      (`wrfhydro/hindcast_r5v4cap/`) are running. MPAS members of 20–26 Nov lack radiation fields and cannot run.
+      (`wrfhydro/hindcast_r5v4cap/`) caught up on 6 Dec and now follow each new 00/12Z cycle. MPAS members of 20–26 Nov,
+      which lack radiation fields, take only those fields from their driver's WRF control (approved by Steve 2026-12-06).
+    - **Next for the record:** hand it to Deffi for the RRI coupling.
     - **Next:** keep the reanalysis current (`reanalysis.py extend`); a better reservoir release, either the CELEC
       real-time release feed in operations or a further rule refit aimed at wet-year peaks.
 
