@@ -2,11 +2,11 @@
 
 Newest first. Times are UTC; keeling file times and Slurm print US Central, which is UTC−6. Numbers are KGE on daily means unless noted. To add an entry, see [UPDATE.md](UPDATE.md).
 
-## Current status (2026-12-07 12:50Z)
+## Current status (2026-12-08 12:50Z)
 
 **Operations run round 5 + `v4cap` since 4 Dec ~11:25Z** (`wrfhydro/ops`): round-5 parameters (domain
 `calib4/domains/full_pd_c4r5`), build `v5.4.0-spatial-rri4` and the `v4cap` Daule-Peripa rule. Every member of the
-cycles 12Z 4 Dec through 06Z 7 Dec has `dam_rule: v4cap` in its `done.json` (all 20 member variants at 00/12Z, both at 06/18Z). RRI keeps
+cycles 12Z 4 Dec through 06Z 8 Dec has `dam_rule: v4cap` in its `done.json` (all 20 member variants at 00/12Z, both at 06/18Z). RRI keeps
 flood_v3. WRF-Hydro also runs at 06/18Z as an 11-member time-lagged ensemble (from 2026120406). The member rain
 correction uses the pooled QM table retrained on 5 Dec (`pooled-20261205`) from the 12Z 5 Dec cycle on.
 
@@ -19,17 +19,46 @@ RRI calibrations are complete and stay documented (steps 08–13); their paramet
 **Done (step 15):**
 - `wrfhydro/reanalysis_r5v4cap/`: the 2016 → 3 Dec 2026 river reanalysis and its climatology (`clim/`).
 - `wrfhydro/reanalysis_r5v4cap_soil/`: the soil-moisture rerun of the same record and a 2017–2025 daily climatology.
-- `wrfhydro/hindcast_r5v4cap/`: member forecasts from 1 Oct caught up on 6 Dec (all 1,395 members of the plan to
-  00Z 6 Dec, 16:26Z 6 Dec; 12Z 6 Dec added at 22:49Z). MPAS members without radiation fields use the "radiation fill"
-  (see 2026-12-07).
+- `wrfhydro/hindcast_r5v4cap/`: member forecasts from 1 Oct through 12Z 6 Dec (1,405 members). MPAS members without
+  radiation fields use the "radiation fill" (see 2026-12-07).
 
 **Running / next:**
-- The member hindcast follows new cycles: 1,405 of 1,415 planned members done; the ten members of 00Z 7 Dec are not
-  run yet.
+- The member hindcast is **waiting**: the plan now has 137 cycles / 1,435 members, and the 30 members of 00Z 7 Dec,
+  12Z 7 Dec and 00Z 8 Dec cannot start until the hindcast's own analysis (`hindcast.py analysis`, still ending
+  6 Dec 00Z) is extended. The controller keeps running and finds nothing to do.
 - Hand the hindcast record to Deffi for the RRI coupling.
 - The ops soil patch (`ops_patch_soil.diff`, daily soil means per forecast member) is prepared but **not applied** as
-  of 12:50Z 7 Dec; approval status to be confirmed by Steve.
+  of 12:50Z 8 Dec; approval status to be confirmed by Steve.
 - A better reservoir release: the CELEC real-time feed, or a rule refit aimed at wet-year peaks.
+
+## 2026-12-08 12:50Z: no calibration runs; member hindcast waits on its analysis extension; soil patch still not applied
+
+- **What:** the update since a5bb5b7 (7 Dec 12:47Z). `sync.sh` found nothing to copy: no mapped script, patch or
+  result changed upstream.
+  - **Calibration and testing: nothing ran in the last 24 h.** `calib5/dds_log.csv` (30 Nov 11:50Z) and
+    `best_params.json` (1 Dec 01:47Z) are unchanged, no new `calib5/logs/*.out`, there is no new `score.json` under
+    `calib5/` or `calib6/`, and no `calib*/README.md` or `calib5/DESIGN.md` changed. No DDS is running. The candidate
+    set stays round 5 + v4cap (10-season KGE 0.622).
+  - **Production code:** no file in `wrfhydro/ops/` changed (newest is still `publish.sh`, 5 Dec 04:24Z). The cycles
+    12Z 7 Dec – 06Z 8 Dec all finished with `dam_rule: v4cap` on every member (20 member variants at 00/12Z, 2 at
+    06/18Z, each 06/18Z product an 11-member lagged ensemble) and QM table `pooled-20261205`. No error in the 22 ops
+    job logs of the period. The ops analysis is current to 8 Dec 00Z (`analysis/status.json` ok, finished 07:42Z).
+- **Member hindcast `hindcast_r5v4cap`: no new members since 22:49Z 6 Dec.** The plan grew to 137 cycles / 1,435
+  members (00Z 7 Dec, 12Z 7 Dec and 00Z 8 Dec added); 1,405 are done, none failed. The other 30 are not claimable
+  because a member is only run once the hindcast's own analysis covers its cycle day, and that analysis still ends
+  6 Dec 00Z (last extended 13:01Z 6 Dec). The controller chain is alive (heartbeat 12:42Z 8 Dec) and simply finds
+  nothing to do. Extending it is the manual `hindcast.py analysis` step (job `wrfh_r5hca`).
+- **Ops soil patch: still not applied; approval status to be confirmed by Steve.** `ops/member.py` is unchanged
+  since 4 Dec, there is no `member.py.bak.*-soil`, and no member `done.json` of 12Z 7 Dec – 06Z 8 Dec has `soil_days`.
+- **River reanalysis:** `reanalysis_r5v4cap` still ends 3 Dec (`flow/20261203.npz`); no `extend` run.
+- **Runtime / resources:** no calibration or hindcast worker jobs; only the 15-min hindcast controller (`wrfh_r5hc`,
+  1 core) on `node`.
+- **Next:**
+  - extend the hindcast analysis, let the controller run the 30 waiting members, and hand the record to Deffi;
+  - Steve to confirm the soil patch; if confirmed, apply it between WRF-Hydro runs;
+  - `reanalysis.py extend` to keep the river record current;
+  - a better reservoir release (CELEC real-time feed or a refit aimed at wet-year peaks).
+- **Files:** nothing new; `sync.sh` unchanged.
 
 ## 2026-12-07 12:50Z: no calibration runs; member hindcast complete with a radiation fill for old MPAS members
 
